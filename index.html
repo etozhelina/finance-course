@@ -266,6 +266,15 @@
   /* ---------- Спасибо ---------- */
   .done-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ok); color: var(--ok); font-size: 22px; margin-bottom: var(--s3); }
   .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 2px 8px; border-radius: 4px; }
+  /* SurveyCircle: заметка на старте и блок с кодом в конце */
+  .sc-note { font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--rule-strong); padding: var(--s2) var(--s3); margin: 0 0 var(--s5); background: var(--sheet); border-radius: 0 var(--radius) var(--radius) 0; }
+  .sc-card .eyebrow { margin-bottom: var(--s2); }
+  .sc-card p { margin: 0 0 var(--s3); }
+  .sc-card .sc-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s4); }
+  a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  a.btn:hover { background: #7A0400; border-color: #7A0400; color: #fff; }
+  a.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  @media (max-width: 420px) { .sc-card a.btn { width: 100%; } .sc-card .code-big { font-size: 19px; } }
   .code-big { font-size: 24px; letter-spacing: .06em; padding: 8px 14px; user-select: all; -webkit-user-select: all; display: inline-block; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -746,7 +755,10 @@ var UI = {
     doneEyebrow: 'Готово', thanks: 'Спасибо за участие!', yourCode: 'Ваш код подтверждения:',
     codeHint: 'Если вас попросили ввести код (например, в анкете, по ссылке из которой вы пришли), скопируйте его и вставьте в поле ответа.',
     saved: 'Ваши ответы сохранены. Исследование сравнивает, как люди воспринимают разные способы организации учебного пути на платформе.',
-    noSpoil: 'Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать.'
+    noSpoil: 'Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать.',
+    scNote: 'Участники SurveyCircle получают баллы за прохождение этого исследования. Код для их получения появится в конце, после отправки ответов.',
+    scText: 'Если вы пришли с SurveyCircle, получите баллы за участие. Ваш код:',
+    scBtn: 'Получить баллы SurveyCircle', scHint: 'Ссылка откроется в новой вкладке.'
   },
   en: {
     pageTitle: 'Learning platform', eyebrow: 'Interface study', langLabel: 'Язык / Language',
@@ -792,7 +804,10 @@ var UI = {
     doneEyebrow: 'Done', thanks: 'Thank you for taking part!', yourCode: 'Your confirmation code:',
     codeHint: 'If you were asked for a code (for example, in the survey that brought you here), copy it and paste it into the answer field.',
     saved: 'Your answers have been saved. The study compares how people perceive different ways of organising a learning path on a platform.',
-    noSpoil: 'Please do not share details with others who may still take part.'
+    noSpoil: 'Please do not share details with others who may still take part.',
+    scNote: 'SurveyCircle participants earn points for taking part in this study. The code to redeem them will appear at the end, after you submit your answers.',
+    scText: 'If you came from SurveyCircle, redeem your points for taking part. Your code:',
+    scBtn: 'Redeem SurveyCircle points', scHint: 'The link opens in a new tab.'
   }
 };
 function tr(k) { return UI[LANG][k]; }
@@ -865,6 +880,17 @@ function server(fn, arg) {
 
 var STORE_KEY = 'traj_study_done_v2';
 function alreadyDone() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
+/* SurveyCircle: код показывается только на финальном экране, после успешного сохранения ответов. */
+var SC_CODE = 'N74S-7CM4-N83Y-QDYN';
+var SC_URL = 'https://www.surveycircle.com/N74S-7CM4-N83Y-QDYN/';
+function surveyCircleBlock() {
+  return '<section class="card sc-card" aria-labelledby="scTitle">' +
+    '<div class="eyebrow" id="scTitle">SurveyCircle</div>' +
+    '<p>' + tr('scText') + '</p>' +
+    '<p><span class="code code-big">' + SC_CODE + '</span></p>' +
+    '<div class="sc-actions"><a class="btn" href="' + SC_URL + '" target="_blank" rel="noopener noreferrer">' + tr('scBtn') + '</a>' +
+    '<span class="muted">' + tr('scHint') + '</span></div></section>';
+}
 function markDone(pid) { try { localStorage.setItem(STORE_KEY, pid); } catch (e) {} }
 
 /* ======================= Экраны ======================= */
@@ -890,6 +916,7 @@ function screenConsent() {
       li('kWhat', tr('vWhat')) + li('kDo', tr('vDo')(esc(COURSE_TITLE))) + li('kTime', tr('vTime')) +
       li('kData', tr('vData')) + li('kRights', tr('vRights')) + li('kAsk', tr('vAsk')) +
     '</ul></div>' +
+    '<p class="sc-note">' + tr('scNote') + '</p>' +
     '<label class="consent"><input type="checkbox" id="agree"><span>' + tr('agree') + '</span></label>' +
     '<div class="row"><button id="go">' + tr('start') + '</button></div><div class="err" id="err" role="alert"></div>'
   );
@@ -1136,7 +1163,8 @@ function submit() {
     render('<div class="eyebrow">' + tr('doneEyebrow') + '</div>' +
       '<div class="done-mark" aria-hidden="true">✓</div><h1>' + tr('thanks') + '</h1>' +
       '<div class="card"><p style="margin-top:0">' + tr('saved') + '</p>' +
-      '<p style="margin-bottom:0">' + tr('noSpoil') + '</p></div>');
+      '<p style="margin-bottom:0">' + tr('noSpoil') + '</p></div>' +
+      surveyCircleBlock());
   }).catch(function () {
     el('send').disabled = false; el('send').textContent = tr('send');
     el('err').textContent = tr('sendFail');
