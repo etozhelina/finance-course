@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<base target="_top">
+<title>Учебная платформа</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,650&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Токены ---------- */
+  :root {
+    --paper: #FBF4EA;          /* фон тетради */
+    --sheet: #FFFBF5;          /* лист поверх фона */
+    --ink: #24221F;            /* графитовый текст */
+    --ink-2: #4A4540;          /* второстепенный текст */
+    --muted: #665F57;          /* подписи, ≥ 4.5:1 на фоне */
+    --rule: #E4D8C8;           /* тонкие разделители */
+    --rule-strong: #968470;  /* границы полей и шкал, ≥ 3:1 */
+    --accent: #950500;         /* тёмно-красный акцент */
+    --accent-ink: #7A0400;     /* акцент для текста на светлом */
+    --accent-wash: #F6E7DF;    /* подложка выбранного */
+    --ok: #2C6436;  --ok-wash: #E7F0E3;
+    --bad: #A3271B; --bad-wash: #F8E4DE;
+    --locked: #6E675F;         /* текст закрытого шага, ≥ 4.5:1 */
+    --focus: #1F4FB5;          /* кольцо фокуса, отличимо от акцента */
+
+    --font-display: "Literata", "PT Serif", Georgia, "Times New Roman", serif;
+    --font-text: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+    --radius: 6px;
+    --measure: 66ch;           /* ширина строки для чтения */
+  }
+
+  /* ---------- База ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 17px/1.6 var(--font-text);
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: var(--s6) var(--s4) var(--s7); }
+  @media (min-width: 720px) { .wrap { padding: var(--s7) var(--s5) 80px; } }
+
+  h1, h2, h3 { font-family: var(--font-display); color: var(--ink); font-weight: 650; letter-spacing: -0.005em; }
+  h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.15; margin: var(--s2) 0 var(--s5); overflow-wrap: anywhere; hyphens: auto; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 var(--s3); }
+  h3 { font-size: 18px; line-height: 1.3; margin: var(--s5) 0 var(--s2); }
+  p { margin: 0 0 var(--s3); }
+  ul, ol { margin: 0 0 var(--s4); padding-left: 1.3em; }
+  li { margin-bottom: var(--s2); }
+  li::marker { color: var(--muted); }
+  b, strong { font-weight: 600; }
+  a { color: var(--accent-ink); text-underline-offset: 3px; }
+
+  .eyebrow {
+    font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); margin-bottom: var(--s3);
+  }
+  .muted { color: var(--muted); font-size: 15px; }
+  .hidden { display: none !important; }
+
+  /* Листы и разделы */
+  .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s5); margin-bottom: var(--s5); }
+  @media (max-width: 420px) { .card { padding: var(--s4); } }
+  .section-title { display: flex; align-items: baseline; gap: var(--s3); margin: 0 0 var(--s4); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
+  .section-title .no { font-family: var(--font-display); color: var(--accent-ink); font-size: 18px; }
+  .section-title h2 { margin: 0; }
+
+  .note {
+    border-left: 3px solid var(--accent); background: var(--sheet); padding: var(--s3) var(--s4);
+    margin: 0 0 var(--s5); font-size: 16px; color: var(--ink-2);
+  }
+  .rule-callout {
+    border-top: 1px solid var(--rule); margin-top: var(--s4); padding-top: var(--s4);
+  }
+  .rule-callout .label { display: block; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600; margin-bottom: var(--s1); }
+  .rule-callout p { font-size: 18px; color: var(--ink); margin: 0; }
+
+  /* Кнопки */
+  button, .btn {
+    font: 600 16px/1.2 var(--font-text); border-radius: var(--radius); padding: 13px 22px; min-height: 48px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  button:hover { background: #7A0400; border-color: #7A0400; }
+  button.secondary { background: transparent; color: var(--accent-ink); border-color: var(--rule-strong); }
+  button.secondary:hover { border-color: var(--accent); background: var(--accent-wash); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button:focus-visible { outline-offset: 3px; }
+
+  .row { display: flex; gap: var(--s3); flex-wrap: wrap; align-items: center; margin-top: var(--s5); }
+  @media (max-width: 420px) { .row > button { flex: 1 1 100%; } }
+
+  .err { color: var(--bad); font-size: 15px; margin-top: var(--s3); min-height: 1.2em; }
+  .err:not(:empty)::before { content: "!"; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-right: var(--s2); border-radius: 50%; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+
+  /* ---------- Согласие ---------- */
+  .terms { list-style: none; padding: 0; margin: 0; }
+  .terms li { display: grid; grid-template-columns: 140px 1fr; gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--rule); margin: 0; }
+  .terms li:first-child { border-top: 0; padding-top: 0; }
+  .terms dt, .terms .k { font-size: 14px; color: var(--muted); font-weight: 500; padding-top: 2px; }
+  .terms .v { min-width: 0; }
+  .terms .v p:last-child { margin-bottom: 0; }
+  @media (max-width: 520px) { .terms li { grid-template-columns: 1fr; gap: var(--s1); } }
+
+  .consent {
+    display: flex; gap: var(--s3); align-items: flex-start; cursor: pointer;
+    background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius);
+    padding: var(--s4); margin: 0;
+  }
+  .consent input { flex: 0 0 auto; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+  .consent:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); }
+
+  /* ---------- Карта курса ---------- */
+  .progress-line { display: flex; align-items: center; gap: var(--s4); margin: 0 0 var(--s4); flex-wrap: wrap; }
+  .progress-line .count { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+  .progress-line .count b { color: var(--ink); }
+  .progress { flex: 1 1 160px; max-width: 280px; height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--accent); transition: width .3s ease; }
+
+  .steps { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .steps li { margin: 0; border-bottom: 1px solid var(--rule); }
+  .step {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; column-gap: var(--s4);
+    width: 100%; padding: var(--s4) var(--s3); margin: 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--ink); text-align: left; font: 400 17px/1.4 var(--font-text); cursor: pointer; min-height: 64px;
+    position: relative;
+  }
+  .step:hover, .step:active { background: transparent; border-color: transparent; color: var(--ink); }
+  .step.locked:hover, .step.locked:active { color: var(--locked); }
+  .step:hover:not(.locked), .step.current { background: var(--sheet); }
+  .step .num {
+    width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--rule-strong);
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 600 14px/1 var(--font-text); color: var(--ink-2); font-variant-numeric: tabular-nums;
+  }
+  .step .title { min-width: 0; overflow-wrap: anywhere; }
+  .step .tag { font-size: 14px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .step .tag svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+  .step.done .num { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .step.done .title { color: var(--ink-2); }
+  .step.done .tag { color: var(--ok); }
+
+  .step.current { background: var(--sheet); }
+  .step.current::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: var(--accent); }
+  .step.current .num { border-color: var(--accent); color: var(--accent-ink); }
+  .step.current .title { font-weight: 600; }
+  .step.current .tag { color: var(--accent-ink); font-weight: 600; }
+
+  .step.locked { cursor: not-allowed; color: var(--locked); }
+  .step.locked .num { border-style: dashed; color: var(--locked); }
+  .step.locked .tag { color: var(--locked); }
+
+  @media (max-width: 520px) {
+    .step { grid-template-columns: 36px minmax(0, 1fr); row-gap: 2px; align-items: start; padding: var(--s3) var(--s2); }
+    .step .num { grid-row: 1 / span 2; margin-top: 2px; }
+    .step .tag { grid-column: 2; font-size: 13px; }
+  }
+
+  .finish-card { margin-top: var(--s5); }
+  .finish-card p { margin-bottom: var(--s4); }
+
+  /* ---------- Урок ---------- */
+  .crumb { font-size: 14px; color: var(--muted); margin-bottom: var(--s2); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+  .crumb a { color: var(--ink-2); }
+  .crumb .sep { margin: 0 6px; }
+
+  .content { max-width: var(--measure); font-size: 17px; line-height: 1.65; }
+  .content > *:last-child { margin-bottom: 0; }
+  .content.card { max-width: none; }
+  .content.card > * { max-width: var(--measure); }
+  .content table {
+    display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    border-collapse: collapse; margin: var(--s2) 0 var(--s5); font-size: 15px; line-height: 1.45;
+  }
+  .content th, .content td { border-bottom: 1px solid var(--rule); padding: 10px 14px 10px 0; text-align: left; vertical-align: top; min-width: 120px; }
+  .content th { font-weight: 600; color: var(--ink-2); border-bottom: 1.5px solid var(--rule-strong); font-size: 14px; }
+  .content tr:last-child td { border-bottom: 0; }
+  .example {
+    position: relative; margin: var(--s2) 0 var(--s4); padding: var(--s3) var(--s4) var(--s3) var(--s4);
+    border-left: 2px solid var(--accent); background: var(--paper); font-size: 16px; color: var(--ink-2);
+  }
+  .content .card { background: var(--paper); border-color: var(--rule); padding: var(--s4); margin: var(--s2) 0 var(--s4); }
+
+  .task { border-color: var(--rule-strong); }
+  .task-head { display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s3); }
+  .task-head h3 { margin: 0; font-size: 20px; }
+  .task-head .kind { font-size: 13px; color: var(--muted); }
+  .task .q-text { font-weight: 500; margin-bottom: var(--s4); }
+  .opt {
+    display: flex; gap: var(--s3); align-items: flex-start; border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: var(--s3) var(--s4); margin-bottom: var(--s2); cursor: pointer; background: var(--sheet); line-height: 1.45;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .opt:hover { border-color: var(--rule-strong); }
+  .opt input { flex: 0 0 auto; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+  .opt span { min-width: 0; overflow-wrap: anywhere; }
+  .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); }
+  .opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .opt input:focus-visible { outline: none; }
+  .opt.right, .opt.right:has(input:checked) { border-color: var(--ok); background: var(--ok-wash); }
+  .opt.wrong, .opt.wrong:has(input:checked) { border-color: var(--bad); background: var(--bad-wash); }
+  .opt.right span::after { content: " — верный вариант"; color: var(--ok); font-size: 14px; font-weight: 500; }
+  .opt.wrong span::after { content: " — неверно"; color: var(--bad); font-size: 14px; font-weight: 500; }
+  .task .check-row { margin-top: var(--s3); }
+  .feedback { font-size: 16px; margin-top: var(--s3); }
+  .feedback:empty { display: none; }
+  .fb { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: var(--radius); }
+  .fb .ic { flex: 0 0 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; margin-top: 1px; }
+  .fb.ok { background: var(--ok-wash); } .fb.ok .ic { background: var(--ok); }
+  .fb.no { background: var(--bad-wash); } .fb.no .ic { background: var(--bad); }
+  .fb.info { background: var(--paper); color: var(--ink-2); padding-left: 0; background: none; }
+  .task-actions { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+  .task-actions .row { margin-top: 0; }
+  .task .err { margin-top: var(--s3); }
+
+  /* ---------- Анкета ---------- */
+  .survey-intro { color: var(--ink-2); margin-bottom: var(--s5); }
+  .q { padding: var(--s4) 0; border-top: 1px solid var(--rule); position: relative; }
+  .section-title + .q, .section-title + p + .q { border-top: 0; padding-top: 0; }
+  .q .qt { font-weight: 500; margin-bottom: var(--s3); line-height: 1.45; }
+  .q .qt .qn { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+  .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 420px; }
+  .scale label { position: relative; display: block; margin: 0; cursor: pointer; }
+  .scale input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  .scale span {
+    display: flex; align-items: center; justify-content: center; min-height: 44px;
+    border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet);
+    font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); user-select: none;
+    transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+  }
+  .scale label:hover span { border-color: var(--accent); }
+  .scale input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .scale input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .scale label.on span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .anchors { display: flex; justify-content: space-between; gap: var(--s3); font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 420px; line-height: 1.35; }
+  .anchors span:last-child { text-align: right; }
+
+  .q.missing { padding-left: var(--s4); }
+  .q.missing::before { content: ""; position: absolute; left: 0; top: var(--s4); bottom: var(--s4); width: 3px; background: var(--bad); }
+  .section-title + .q.missing::before { top: 0; }
+  .q.missing .qt::after { content: "Нужен ответ"; display: block; font-size: 14px; font-weight: 500; color: var(--bad); margin-top: 2px; }
+
+  label.field { display: block; font-weight: 500; margin: 0 0 var(--s2); }
+  input[type=number] {
+    font: inherit; width: 100%; max-width: 200px; min-height: 48px; padding: 10px 12px; color: var(--ink);
+    border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet);
+  }
+  input[type=number]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--ink-2); }
+  .about .opt { max-width: 420px; }
+
+  /* ---------- Спасибо ---------- */
+  .done-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ok); color: var(--ok); font-size: 22px; margin-bottom: var(--s3); }
+  .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 2px 8px; border-radius: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ======================= Содержание курса ======================= */
+var COURSE_TITLE = 'Личные финансы: основы';
+var STEPS = [
+{
+  title: 'Доходы, расходы и учёт',
+  html:
+  '<p>Личные финансы начинаются не с инвестиций, а с простого вопроса: сколько денег приходит и куда они уходят. Без ответа на него любые планы остаются догадками.</p>' +
+  '<h3>Доходы</h3>' +
+  '<p>Доход — это все поступления: зарплата, стипендия, подработка, подарки, проценты по вкладам. Для планирования важен доход «на руки», то есть после уплаты налогов. Если доход нерегулярный, удобнее ориентироваться на среднее за несколько месяцев или на минимальную сумму, которая приходит почти всегда.</p>' +
+  '<h3>Расходы</h3>' +
+  '<p>Расходы обычно делят на две группы:</p>' +
+  '<table><tr><th>Группа</th><th>Что входит</th><th>Особенность</th></tr>' +
+  '<tr><td>Обязательные</td><td>Аренда или коммунальные платежи, транспорт, связь, базовые продукты, платежи по кредитам</td><td>Повторяются каждый месяц, их трудно быстро сократить</td></tr>' +
+  '<tr><td>Переменные</td><td>Кафе, развлечения, одежда сверх необходимого, подписки, такси</td><td>Сильно меняются от месяца к месяцу, именно здесь чаще всего «теряются» деньги</td></tr></table>' +
+  '<h3>Как вести учёт</h3>' +
+  '<p>Способ не так важен, как регулярность. Подойдёт приложение банка, таблица или блокнот. Чтобы учёт работал:</p>' +
+  '<ul><li>записывайте траты сразу или хотя бы раз в день;</li>' +
+  '<li>используйте 8–12 категорий, а не 40: слишком подробный учёт быстро бросают;</li>' +
+  '<li>через месяц посмотрите итоги по категориям — обычно хотя бы одна сумма удивляет.</li></ul>' +
+  '<div class="example">Пример. Студентка записывала траты месяц и увидела, что на доставку еды ушло 9 400 ₽ — больше, чем на проездной и связь вместе. Без записи она оценивала эту сумму примерно в 3 000 ₽.</div>' +
+  '<p>Первый месяц учёта — это не попытка сразу экономить, а сбор данных. Решения лучше принимать, когда картина уже видна.</p>',
+  task: { type: 'single', q: 'Какой из этих расходов относится к переменным?',
+    options: ['Аренда комнаты', 'Ежемесячный платёж по кредиту', 'Походы в кафе с друзьями', 'Оплата мобильной связи по тарифу'], answer: 2,
+    why: 'Походы в кафе меняются от месяца к месяцу и их можно сократить; аренда, платёж по кредиту и тариф связи повторяются каждый месяц и относятся к обязательным.' }
+},
+{
+  title: 'Личный бюджет и правило 50/30/20',
+  html:
+  '<p>Бюджет — это план: как вы распределите доход ещё до того, как начнёте тратить. Учёт отвечает на вопрос «куда ушли деньги», бюджет — «куда они должны пойти».</p>' +
+  '<h3>Правило 50/30/20</h3>' +
+  '<p>Простая отправная точка — разделить доход на три части:</p>' +
+  '<table><tr><th>Доля</th><th>На что</th><th>При доходе 60 000 ₽</th></tr>' +
+  '<tr><td>50%</td><td>Обязательные расходы: жильё, еда, транспорт, связь, кредиты</td><td>30 000 ₽</td></tr>' +
+  '<tr><td>30%</td><td>Желания: развлечения, кафе, покупки, путешествия</td><td>18 000 ₽</td></tr>' +
+  '<tr><td>20%</td><td>Сбережения и досрочное погашение долгов</td><td>12 000 ₽</td></tr></table>' +
+  '<p>Это ориентир, а не закон. В большом городе с арендой обязательные расходы часто занимают больше половины дохода. Тогда пропорции сдвигают, но важно, чтобы доля сбережений не исчезала совсем — даже 5–10% лучше, чем ничего.</p>' +
+  '<h3>«Сначала заплатите себе»</h3>' +
+  '<p>Частая ошибка — откладывать то, что осталось в конце месяца. Обычно не остаётся ничего. Надёжнее переводить запланированную сумму на отдельный счёт сразу в день получения дохода, а жить на остаток. Многие банки позволяют настроить такой перевод автоматически.</p>' +
+  '<div class="example">Пример. Доход — 80 000 ₽. По правилу 50/30/20 на сбережения приходится 16 000 ₽. Если сразу после зарплаты переводить эту сумму на накопительный счёт, за год соберётся 192 000 ₽ без учёта процентов.</div>' +
+  '<p>Бюджет стоит пересматривать раз в месяц: сравнить план с фактом по данным учёта и поправить суммы на следующий месяц.</p>',
+  task: { type: 'single', q: 'Ежемесячный доход — 80 000 ₽. Сколько нужно откладывать по правилу 50/30/20?',
+    options: ['8 000 ₽', '16 000 ₽', '24 000 ₽', '40 000 ₽'], answer: 1,
+    why: 'На сбережения по правилу приходится 20% дохода: 80 000 × 0,2 = 16 000 ₽.' }
+},
+{
+  title: 'Финансовая подушка безопасности',
+  html:
+  '<p>Финансовая подушка — это запас денег на непредвиденные ситуации: потерю работы, болезнь, срочный ремонт, переезд. Она нужна, чтобы в трудный момент не брать кредит под высокий процент и не продавать вещи в спешке.</p>' +
+  '<h3>Какого размера</h3>' +
+  '<p>Обычно рекомендуют запас на <b>3–6 месяцев обязательных расходов</b>. Считают именно обязательные траты, а не весь доход: в трудный период от кафе и покупок можно отказаться, а от жилья и еды — нет.</p>' +
+  '<ul><li>3 месяца — если доход стабильный и в семье несколько источников дохода;</li>' +
+  '<li>6 месяцев и больше — если доход нерегулярный, вы фрилансер или единственный кормилец.</li></ul>' +
+  '<h3>Где хранить</h3>' +
+  '<p>Подушка должна быть одновременно доступной и сохранной. Поэтому её держат там, откуда деньги можно быстро получить без потерь:</p>' +
+  '<table><tr><th>Подходит</th><th>Не подходит</th></tr>' +
+  '<tr><td>Накопительный счёт, вклад с возможностью снятия без потери процентов</td><td>Акции и другие инструменты, стоимость которых может упасть именно тогда, когда деньги понадобятся</td></tr>' +
+  '<tr><td>Отдельная карта или счёт, не привязанные к повседневным тратам</td><td>Наличные «под матрасом»: их легко потратить и они теряют ценность из-за инфляции</td></tr></table>' +
+  '<div class="example">Пример. Обязательные расходы — 40 000 ₽ в месяц. Минимальная подушка на 3 месяца — 120 000 ₽, комфортная на 6 месяцев — 240 000 ₽. При сбережениях 12 000 ₽ в месяц минимальная подушка соберётся за 10 месяцев.</div>' +
+  '<p>Пока подушки нет, свободные деньги разумнее направлять в неё, а не в рискованные вложения.</p>',
+  task: { type: 'single', q: 'Обязательные расходы составляют 40 000 ₽ в месяц. Каков минимальный рекомендуемый размер подушки безопасности?',
+    options: ['40 000 ₽', '80 000 ₽', '120 000 ₽', '480 000 ₽'], answer: 2,
+    why: 'Минимальная подушка — 3 месяца обязательных расходов: 40 000 × 3 = 120 000 ₽.' }
+},
+{
+  title: 'Сложный процент',
+  html:
+  '<p>Если проценты по вкладу не забирать, а оставлять на счёте, в следующий период они сами начинают приносить проценты. Это называется <b>сложным процентом</b>, или капитализацией.</p>' +
+  '<h3>Формула</h3>' +
+  '<p>Итоговая сумма считается так: <b>S = P × (1 + r)<sup>n</sup></b>, где P — начальная сумма, r — ставка за период в долях (10% = 0,1), n — число периодов.</p>' +
+  '<table><tr><th>Срок</th><th>Простой процент (проценты забирают)</th><th>Сложный процент (проценты остаются)</th></tr>' +
+  '<tr><td>1 год</td><td>110 000 ₽</td><td>110 000 ₽</td></tr>' +
+  '<tr><td>2 года</td><td>120 000 ₽</td><td>121 000 ₽</td></tr>' +
+  '<tr><td>5 лет</td><td>150 000 ₽</td><td>161 051 ₽</td></tr>' +
+  '<tr><td>10 лет</td><td>200 000 ₽</td><td>259 374 ₽</td></tr></table>' +
+  '<p class="muted">Начальная сумма 100 000 ₽, ставка 10% годовых, без налогов и пополнений.</p>' +
+  '<p>В первые годы разница почти незаметна, но со временем растёт всё быстрее. Поэтому главный союзник сложного процента — время: начать откладывать раньше часто выгоднее, чем откладывать больше, но позже.</p>' +
+  '<h3>Правило 72</h3>' +
+  '<p>Быстро оценить, за сколько лет сумма удвоится, помогает приближённое правило: разделите 72 на годовую ставку в процентах. При 8% годовых деньги удвоятся примерно за 72 / 8 = 9 лет, при 12% — примерно за 6 лет.</p>' +
+  '<div class="example">Важно. Сложный процент работает и против вас: долг по кредитной карте, на который начисляются проценты, растёт по той же формуле.</div>',
+  task: { type: 'single', q: 'По правилу 72, примерно за сколько лет удвоится сумма при доходности 8% годовых?',
+    options: ['Примерно за 4 года', 'Примерно за 6 лет', 'Примерно за 9 лет', 'Примерно за 18 лет'], answer: 2,
+    why: '72 / 8 = 9: при 8% годовых сумма удваивается примерно за 9 лет.' }
+},
+{
+  title: 'Инфляция и реальная доходность',
+  html:
+  '<p>Инфляция — это рост цен со временем. Если цены за год выросли на 8%, то на ту же сумму денег через год можно купить примерно на 8% меньше товаров. Деньги, которые просто лежат, постепенно теряют покупательную способность.</p>' +
+  '<h3>Номинальная и реальная доходность</h3>' +
+  '<p><b>Номинальная доходность</b> — это ставка, которую обещает банк. <b>Реальная доходность</b> показывает, насколько на самом деле выросли ваши возможности купить что-то. Приближённо:</p>' +
+  '<p><b>реальная доходность ≈ номинальная доходность − инфляция</b></p>' +
+  '<table><tr><th>Ставка вклада</th><th>Инфляция</th><th>Реальная доходность</th><th>Что это значит</th></tr>' +
+  '<tr><td>12%</td><td>8%</td><td>≈ 4%</td><td>Сбережения растут быстрее цен</td></tr>' +
+  '<tr><td>8%</td><td>8%</td><td>≈ 0%</td><td>Сбережения лишь сохраняют ценность</td></tr>' +
+  '<tr><td>6%</td><td>8%</td><td>≈ −2%</td><td>Сумма растёт, но покупать на неё можно меньше</td></tr></table>' +
+  '<p>Отрицательная реальная доходность не всегда плохо: для подушки безопасности важнее надёжность и доступность. Но для долгосрочных целей стоит сравнивать доходность именно с инфляцией, а не просто радоваться росту суммы на счёте.</p>' +
+  '<div class="example">Пример. На вкладе лежало 100 000 ₽ под 6% годовых, через год стало 106 000 ₽. Если цены за год выросли на 8%, то корзина товаров, стоившая 100 000 ₽, теперь стоит 108 000 ₽. Купить её на сбережения уже не получится.</div>' +
+  '<p>Официальные данные об инфляции публикуют Росстат и Банк России. Личная инфляция может отличаться: она зависит от того, что именно вы покупаете.</p>',
+  task: { type: 'single', q: 'Вклад приносит 10% годовых, инфляция за год — 7%. Какова примерная реальная доходность?',
+    options: ['Около 17%', 'Около 10%', 'Около 3%', 'Около −3%'], answer: 2,
+    why: 'Реальная доходность ≈ номинальная − инфляция: 10% − 7% ≈ 3%.' }
+},
+{
+  title: 'Кредиты и полная стоимость кредита',
+  html:
+  '<p>Кредит позволяет получить вещь или деньги сейчас, а заплатить позже, но дороже. Чтобы понять, насколько дороже, мало смотреть на процентную ставку из рекламы.</p>' +
+  '<h3>Ставка и ПСК</h3>' +
+  '<p><b>Процентная ставка</b> показывает только плату за пользование деньгами. <b>Полная стоимость кредита (ПСК)</b> включает ещё и обязательные платежи: комиссии, обязательную страховку, плату за обслуживание. ПСК выражается в процентах годовых, и банк обязан указывать её на первой странице кредитного договора.</p>' +
+  '<table><tr><th></th><th>Кредит А</th><th>Кредит Б</th></tr>' +
+  '<tr><td>Ставка в рекламе</td><td>14,9%</td><td>17,5%</td></tr>' +
+  '<tr><td>Обязательная страховка и комиссии</td><td>Да</td><td>Нет</td></tr>' +
+  '<tr><td>ПСК</td><td>22,3%</td><td>17,9%</td></tr></table>' +
+  '<p>Кредит А выглядит дешевле, но с учётом обязательных платежей он заметно дороже. Сравнивать предложения правильно именно по ПСК.</p>' +
+  '<h3>Как выплачивают кредит</h3>' +
+  '<ul><li><b>Аннуитетный платёж</b> — одинаковая сумма каждый месяц; в начале большая часть платежа уходит на проценты.</li>' +
+  '<li><b>Дифференцированный платёж</b> — долг гасится равными частями, а проценты начисляются на остаток, поэтому платежи постепенно уменьшаются; общая переплата обычно меньше.</li></ul>' +
+  '<h3>Кредитные карты</h3>' +
+  '<p>Беспроцентный период выгоден, только если вернуть всю сумму вовремя. Если вносить лишь минимальный платёж, на остаток начисляются проценты, и долг может расти месяцами.</p>' +
+  '<div class="example">Перед подписанием договора посмотрите на ПСК, сумму всех платежей за весь срок и на то, какие услуги включены в кредит. От добровольных услуг можно отказаться.</div>',
+  task: { type: 'single', q: 'Два кредита: у первого ставка 14,9% и ПСК 22,3%, у второго ставка 17,5% и ПСК 17,9%. Какой выгоднее при прочих равных?',
+    options: ['Первый, потому что у него ниже ставка', 'Второй, потому что у него ниже ПСК', 'Они одинаковы', 'Сравнить нельзя без срока кредита'], answer: 1,
+    why: 'ПСК учитывает и ставку, и обязательные платежи, поэтому сравнивать кредиты нужно по ней. У второго кредита ПСК ниже.' }
+},
+{
+  title: 'Вклады, накопительные счета и защита сбережений',
+  html:
+  '<p>Для хранения сбережений чаще всего используют вклады и накопительные счета. Они отличаются условиями, а не надёжностью.</p>' +
+  '<table><tr><th></th><th>Вклад</th><th>Накопительный счёт</th></tr>' +
+  '<tr><td>Срок</td><td>Фиксированный: 3 месяца, год, несколько лет</td><td>Без срока</td></tr>' +
+  '<tr><td>Снятие денег</td><td>Досрочно — обычно с потерей части процентов</td><td>В любой момент</td></tr>' +
+  '<tr><td>Ставка</td><td>Фиксируется на весь срок</td><td>Банк может менять её в любое время</td></tr>' +
+  '<tr><td>Для чего подходит</td><td>Деньги, которые точно не понадобятся до конца срока</td><td>Подушка безопасности и накопления на ближайшие цели</td></tr></table>' +
+  '<h3>Страхование вкладов</h3>' +
+  '<p>Деньги на вкладах и счетах физических лиц в российских банках застрахованы государством через Агентство по страхованию вкладов (АСВ). Если у банка отзовут лицензию, АСВ вернёт деньги в пределах лимита. На конец 2026 года базовый лимит — <b>1,4 млн ₽ на одного человека в одном банке</b>, причём в эту сумму входят и начисленные проценты. Для отдельных видов вкладов лимит выше.</p>' +
+  '<p>Если сбережения больше лимита, их разумно распределить между несколькими банками: лимит действует в каждом банке отдельно.</p>' +
+  '<h3>Как не потерять деньги из-за мошенников</h3>' +
+  '<ul><li>Никому не сообщайте коды из СМС и пуш-уведомлений — сотрудники банка их никогда не спрашивают.</li>' +
+  '<li>«Безопасных счетов» не существует: просьба срочно перевести деньги на такой счёт — признак мошенничества.</li>' +
+  '<li>При любом сомнении завершите разговор и позвоните в банк сами по номеру с карты или с официального сайта.</li></ul>',
+  task: { type: 'single', q: 'В одном банке у человека вклад, на котором вместе с процентами 1,5 млн ₽. Сколько вернёт АСВ при отзыве лицензии, если действует базовый лимит?',
+    options: ['1,5 млн ₽', '1,4 млн ₽', '1 млн ₽', 'Ничего, вклады не застрахованы'], answer: 1,
+    why: 'Базовый лимит — 1,4 млн ₽ на человека в одном банке с учётом процентов. Оставшиеся 100 000 ₽ можно пытаться получить только в процессе ликвидации банка.' }
+},
+{
+  title: 'Практика: разбор финансового плана',
+  html:
+  '<p>Примените изученное к реальной ситуации. Ниже описано финансовое положение одного человека.</p>' +
+  '<div class="card">' +
+  '<p><b>Максим, 24 года</b></p>' +
+  '<ul>' +
+  '<li>Доход — 70 000 ₽ в месяц, обязательные расходы — 45 000 ₽.</li>' +
+  '<li>Расходы не записывает; к концу месяца обычно ничего не остаётся.</li>' +
+  '<li>Отдельного запаса на непредвиденные случаи нет.</li>' +
+  '<li>Недавно оформил кредит, выбрав банк с самой низкой ставкой в рекламе; полную стоимость кредита не сравнивал.</li>' +
+  '<li>Получил наследство 1,8 млн ₽ и положил всю сумму на один вклад в одном банке.</li>' +
+  '<li>Вклад приносит 6% годовых при инфляции около 8%, и Максим считает, что так его деньги приумножаются.</li>' +
+  '</ul></div>' +
+  '<p>Подумайте, какие правила из предыдущих шагов здесь нарушены, и отметьте их в задании ниже. Верных вариантов несколько.</p>',
+  task: { type: 'multi', q: 'Какие проблемы есть в финансовом положении Максима? Отметьте все верные варианты.',
+    options: [
+      'Нет финансовой подушки безопасности',
+      'Слишком высокий доход для того, чтобы вести бюджет',
+      'Обязательные расходы заметно превышают 50% дохода',
+      'Кредит выбран по рекламной ставке без сравнения ПСК',
+      'Сумма в одном банке превышает базовый лимит страхования вкладов',
+      'Реальная доходность вклада отрицательная, сбережения теряют покупательную способность'
+    ], answer: [0, 2, 3, 4, 5],
+    why: 'Нет подушки; обязательные расходы — около 64% дохода; кредит выбран без сравнения ПСК; 1,8 млн ₽ в одном банке превышают базовый лимит 1,4 млн ₽; при ставке 6% и инфляции 8% реальная доходность около −2%. Бюджет полезен при любом доходе.' }
+}
+];
+
+/* ======================= Анкета ======================= */
+var Q_MAIN = [
+  { key: 'transparency', text: 'Насколько вам был понятен порядок прохождения шагов курса на этой платформе?', lo: 'совсем непонятен', hi: 'полностью понятен' },
+  { key: 'control', text: 'Насколько вы чувствовали, что сами управляете тем, как проходите курс?', lo: 'совсем не чувствовал(а)', hi: 'полностью управлял(а)' },
+  { key: 'satisfaction', text: 'Насколько вы в целом удовлетворены работой с этой платформой?', lo: 'совсем не удовлетворён(а)', hi: 'полностью удовлетворён(а)' }
+];
+var Q_ATTENTION = { key: 'attention', text: 'Чтобы показать, что вы внимательно читаете вопросы, выберите в этой строке 2.', lo: '', hi: '', expected: 2 };
+var Q_SUS = [
+  'Думаю, что я хотел(а) бы часто пользоваться этой платформой.',
+  'Платформа показалась мне неоправданно сложной.',
+  'Платформа была простой в использовании.',
+  'Думаю, мне понадобилась бы помощь технического специалиста, чтобы пользоваться этой платформой.',
+  'Различные функции платформы были хорошо согласованы между собой.',
+  'На платформе было слишком много несогласованности.',
+  'Думаю, большинство людей очень быстро научились бы пользоваться этой платформой.',
+  'Платформа показалась мне очень неудобной в использовании.',
+  'Я чувствовал(а) себя уверенно, пользуясь платформой.',
+  'Мне пришлось многому научиться, прежде чем я смог(ла) начать пользоваться платформой.'
+];
+/* Проверка манипуляции: замечено ли условие. Ответ сравнивается с группой на сервере. */
+var Q_MANIP = {
+  text: 'Как на этой платформе открывались шаги курса?',
+  options: [
+    ['последовательно', 'Шаги открывались по одному, порядок задавала платформа'],
+    ['свободно', 'Все шаги были доступны сразу, порядок я выбирал(а) сам(а)'],
+    ['не помню', 'Не помню / затрудняюсь ответить']
+  ]
+};
+
+/* ======================= Состояние ======================= */
+var S = {
+  pid: null, group: null,
+  startedAt: null, courseStart: null, courseEnd: null,
+  done: [], visited: [], current: null, returns: 0, order: [],
+  taskOk: {}, events: [],
+  answers: {}, sus: []
+};
+
+function t0() { return S.courseStart ? Date.now() - S.courseStart : 0; }
+function log(type, arg) { var e = [t0(), type]; if (arg !== undefined) e.push(arg); S.events.push(e); }
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function render(html) { el('app').innerHTML = html; window.scrollTo(0, 0); }
+
+/* Сервер: внутри Apps Script — google.script.run; на GitHub Pages — запрос к /exec; из файла — локальная проверка. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbxxSKOZ0ec8mSLhghYp2rB6GFgxuKHLDaRrL70WmUhNUJLbaqDAMaAqp-PNXGFz5p2U/exec';
+var hasServer = typeof google !== 'undefined' && google.script && google.script.run;
+var useApi = !hasServer && /^https?:$/.test(location.protocol);
+function server(fn, arg) {
+  return new Promise(function (res, rej) {
+    if (hasServer) {
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+      return arg === undefined ? r[fn]() : r[fn](arg);
+    }
+    if (useApi) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: fn, data: arg === undefined ? null : arg })
+      }).then(function (resp) { return resp.json(); })
+        .then(function (j) { j && j.ok ? res(j.data) : rej(new Error((j && j.error) || 'Ошибка сервера')); })
+        .catch(rej);
+    }
+    // локальная проверка без сервера (файл открыт с диска)
+    if (fn === 'nextParticipant') return res({ pid: 'M00', num: 0, group: (decodeURIComponent(location.hash) === '#П' ? 'П' : 'А') });
+    res(true);
+  });
+}
+
+var STORE_KEY = 'traj_study_done_v2';
+function alreadyDone() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
+function markDone(pid) { try { localStorage.setItem(STORE_KEY, pid); } catch (e) {} }
+
+/* ======================= Экраны ======================= */
+var REDUCED_MOTION = (function () { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+var ICON_LOCK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2z"/></svg>';
+var ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.2 11.6 2.9 8.3l1.1-1.1 2.2 2.2 5.8-5.8 1.1 1.1z"/></svg>';
+
+function screenConsent() {
+  var prev = alreadyDone();
+  if (prev) {
+    render('<div class="eyebrow">Исследование интерфейса</div><h1>Вы уже участвовали</h1>' +
+      '<div class="card"><p style="margin:0">С этого устройства исследование уже пройдено (код <span class="code">' + esc(prev) + '</span>). Спасибо! Повторно проходить не нужно.</p></div>');
+    return;
+  }
+  render(
+    '<div class="eyebrow">Исследование интерфейса</div>' +
+    '<h1>Участие в исследовании</h1>' +
+    '<div class="card"><ul class="terms">' +
+      '<li><span class="k">Что это</span><div class="v"><p>Это исследование для магистерской диссертации и курсовой работы в Университете ИТМО.</p></div></li>' +
+      '<li><span class="k">Что предстоит</span><div class="v"><p>Вы пройдёте короткий онлайн-курс «' + COURSE_TITLE + '» из 8 шагов, а затем ответите на вопросы о том, как вам было работать с платформой.</p></div></li>' +
+      '<li><span class="k">Сколько времени</span><div class="v"><p>Это займёт около 20–25 минут.</p></div></li>' +
+      '<li><span class="k">Какие данные</span><div class="v"><p>Мы не собираем имя, почту и другие данные, по которым вас можно узнать. Записываются ваши ответы и действия в интерфейсе.</p></div></li>' +
+      '<li><span class="k">Ваши права</span><div class="v"><p>Вы можете прекратить участие в любой момент, просто закрыв страницу.</p></div></li>' +
+      '<li><span class="k">Просьба</span><div class="v"><p>Пожалуйста, пройдите курс за один раз и не обновляйте страницу до конца.</p></div></li>' +
+    '</ul></div>' +
+    '<label class="consent"><input type="checkbox" id="agree"><span>Мне есть 18 лет, я прочитал(а) условия и согласен(на) участвовать</span></label>' +
+    '<div class="row"><button id="go">Начать</button></div><div class="err" id="err" role="alert"></div>'
+  );
+  el('go').onclick = function () {
+    if (!el('agree').checked) { el('err').textContent = 'Отметьте согласие, чтобы продолжить.'; return; }
+    el('go').disabled = true; el('err').textContent = '';
+    server('nextParticipant').then(function (p) {
+      S.pid = p.pid; S.group = p.group; S.startedAt = Date.now();
+      screenIntro();
+    }).catch(function () {
+      el('go').disabled = false;
+      el('err').textContent = 'Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.';
+    });
+  };
+}
+
+function screenIntro() {
+  var text = S.group === 'А'
+    ? 'Шаги курса открываются по порядку: следующий шаг станет доступен, когда вы завершите текущий. Порядок прохождения задан платформой. К уже пройденным шагам можно возвращаться.'
+    : 'Все шаги курса открыты сразу. Вы сами выбираете, в каком порядке их проходить, и можете в любой момент вернуться к любому шагу.';
+  render(
+    '<div class="eyebrow">Курс</div><h1>' + COURSE_TITLE + '</h1>' +
+    '<div class="card"><p>Курс состоит из 8 шагов. В каждом шаге — короткий учебный материал и одно задание. Работайте так, как обычно работали бы с онлайн-курсом.</p>' +
+    '<div class="rule-callout"><span class="label">Как проходить курс</span><p>' + text + '</p></div>' +
+    '<p class="muted" style="margin:var(--s4) 0 0">Чтобы курс засчитался, нужно завершить все 8 шагов. После этого откроется короткая анкета.</p></div>' +
+    '<div class="row"><button id="go">Перейти к курсу</button></div>'
+  );
+  el('go').onclick = function () { S.courseStart = Date.now(); log('course_start', S.group); screenRoute(); };
+}
+
+function isOpen(i) {
+  if (S.group === 'П') return true;
+  return i === 0 || S.done.indexOf(i - 1) !== -1 || S.done.indexOf(i) !== -1;
+}
+function nextRequired() {   // для А: первый незавершённый шаг
+  for (var i = 0; i < STEPS.length; i++) if (S.done.indexOf(i) === -1) return i;
+  return -1;
+}
+
+function screenRoute() {
+  S.current = null;
+  var n = S.done.length, all = STEPS.length, req = nextRequired();
+  var items = STEPS.map(function (st, i) {
+    var done = S.done.indexOf(i) !== -1, open = isOpen(i);
+    var isCur = S.group === 'А' && i === req;
+    var cls = 'step' + (done ? ' done' : '') + (!open ? ' locked' : '') + (isCur ? ' current' : '');
+    var tag = done ? ICON_CHECK + 'Пройден' : (!open ? ICON_LOCK + 'Закрыт' : (isCur ? 'Текущий' : 'Доступен'));
+    var plain = done ? 'пройден' : (!open ? 'закрыт' : (isCur ? 'текущий' : 'доступен'));
+    return '<li><button class="' + cls + '" data-i="' + i + '"' + (!open ? ' aria-disabled="true"' : '') +
+      (isCur ? ' aria-current="step"' : '') + ' aria-label="Шаг ' + (i + 1) + ': ' + esc(st.title) + ', ' + plain + '">' +
+      '<span class="num" aria-hidden="true">' + (done ? '✓' : (i + 1)) + '</span><span class="title">' + esc(st.title) + '</span>' +
+      '<span class="tag" aria-hidden="true">' + tag + '</span></button></li>';
+  }).join('');
+  var hint = S.group === 'А' ? 'Проходите шаги по порядку. Следующий шаг откроется после завершения текущего.'
+                             : 'Выберите любой шаг. Порядок прохождения — на ваше усмотрение.';
+  render(
+    '<div class="eyebrow">Курс</div><h1>' + COURSE_TITLE + '</h1>' +
+    '<div class="progress-line"><span class="count">Пройдено: <b>' + n + '</b> из ' + all + '</span>' +
+    '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + all + '" aria-valuenow="' + n + '" aria-label="Прогресс курса"><div style="width:' + Math.round(100 * n / all) + '%"></div></div></div>' +
+    '<div class="note">' + hint + '</div>' +
+    '<ol class="steps">' + items + '</ol>' +
+    (n === all ? '<div class="card finish-card"><p><b>Все шаги пройдены.</b> Осталась короткая анкета.</p><button id="finish">Перейти к анкете</button></div>' : '')
+  );
+  Array.prototype.forEach.call(document.querySelectorAll('.step'), function (b) {
+    b.onclick = function () {
+      var i = Number(b.getAttribute('data-i'));
+      if (!isOpen(i)) { log('locked_click', i + 1); return; }
+      openStep(i);
+    };
+  });
+  if (el('finish')) el('finish').onclick = function () {
+    S.courseEnd = Date.now(); log('course_end'); screenSurvey();
+  };
+}
+
+function feedbackHtml(right, text) {
+  return '<div class="fb ' + (right ? 'ok' : 'no') + '"><span class="ic" aria-hidden="true">' + (right ? '✓' : '✕') + '</span>' +
+    '<div><b>' + (right ? 'Верно.' : 'Не совсем.') + '</b> ' + esc(text) + '</div></div>';
+}
+
+function openStep(i) {
+  if (S.visited.indexOf(i) !== -1) { S.returns++; log('return', i + 1); }
+  else S.visited.push(i);
+  S.order.push(i + 1);
+  S.current = i;
+  log('open_step', i + 1);
+  var st = STEPS[i], done = S.done.indexOf(i) !== -1, tk = st.task;
+  var opts = tk.options.map(function (o, k) {
+    return '<label class="opt" data-k="' + k + '"><input type="' + (tk.type === 'multi' ? 'checkbox' : 'radio') + '" name="t" value="' + k + '"><span>' + esc(o) + '</span></label>';
+  }).join('');
+  render(
+    '<nav class="crumb" aria-label="Навигация"><a href="#" id="crumb">' + COURSE_TITLE + '</a><span class="sep" aria-hidden="true">›</span>Шаг ' + (i + 1) + ' из ' + STEPS.length + '</nav>' +
+    '<h1>' + esc(st.title) + '</h1>' +
+    '<article class="card content">' + st.html + '</article>' +
+    '<section class="card task" aria-labelledby="taskTitle">' +
+      '<div class="task-head"><h3 id="taskTitle">Задание</h3><span class="kind">' + (tk.type === 'multi' ? 'несколько верных вариантов' : 'один верный вариант') + '</span></div>' +
+      '<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend class="q-text" style="padding:0">' + esc(tk.q) + '</legend>' + opts + '</fieldset>' +
+      '<div class="check-row"><button class="secondary" id="check">Проверить ответ</button></div>' +
+      '<div class="feedback" id="fb" role="status" aria-live="polite"></div>' +
+      '<div class="task-actions"><div class="row"><button id="finishStep"' + (done ? ' class="hidden"' : '') + '>Завершить шаг</button>' +
+      '<button class="secondary" id="back">← К списку шагов</button></div>' +
+      '<div class="err" id="err" role="alert"></div></div>' +
+    '</section>'
+  );
+  var checked = done;
+  if (done) el('fb').innerHTML = '<div class="fb info">Этот шаг уже пройден.</div>';
+  el('check').onclick = function () {
+    var sel = Array.prototype.map.call(document.querySelectorAll('.opt input:checked'), function (x) { return Number(x.value); });
+    if (!sel.length) { el('fb').innerHTML = '<div class="fb no"><span class="ic" aria-hidden="true">!</span><div>Выберите вариант ответа.</div></div>'; return; }
+    var right = tk.type === 'multi'
+      ? (sel.length === tk.answer.length && sel.every(function (k) { return tk.answer.indexOf(k) !== -1; }))
+      : sel[0] === tk.answer;
+    var correctSet = tk.type === 'multi' ? tk.answer : [tk.answer];
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (o) {
+      var k = Number(o.getAttribute('data-k'));
+      o.classList.remove('right', 'wrong');
+      if (correctSet.indexOf(k) !== -1) o.classList.add('right');
+      else if (sel.indexOf(k) !== -1) o.classList.add('wrong');
+    });
+    if (!(i in S.taskOk)) S.taskOk[i] = right;      // засчитывается первая попытка
+    log('task_check', [i + 1, right ? 1 : 0]);
+    el('fb').innerHTML = feedbackHtml(right, tk.why);
+    el('err').textContent = '';
+    checked = true;
+  };
+  el('finishStep').onclick = function () {
+    if (!checked) { el('err').textContent = 'Сначала выполните задание и нажмите «Проверить ответ».'; return; }
+    if (S.done.indexOf(i) === -1) S.done.push(i);
+    log('finish_step', i + 1);
+    screenRoute();
+  };
+  el('back').onclick = function () { log('back_to_route', i + 1); screenRoute(); };
+  el('crumb').onclick = function (e) { e.preventDefault(); log('back_to_route', i + 1); screenRoute(); };
+}
+
+function scaleHtml(name, lo, hi, label) {
+  var cells = '';
+  for (var v = 1; v <= 5; v++) cells += '<label><input type="radio" name="' + name + '" value="' + v + '" aria-label="' + v + ' из 5"><span aria-hidden="true">' + v + '</span></label>';
+  return '<div class="scale" data-name="' + name + '" role="radiogroup" aria-label="' + esc(label) + '">' + cells + '</div>' + (lo ? '<div class="anchors" aria-hidden="true"><span>1 — ' + esc(lo) + '</span><span>5 — ' + esc(hi) + '</span></div>' : '');
+}
+
+function radios(name, list) {
+  return list.map(function (o) {
+    return '<label class="opt"><input type="radio" name="' + name + '" value="' + o[0] + '"><span>' + esc(o[1]) + '</span></label>';
+  }).join('');
+}
+
+function screenSurvey() {
+  var main = Q_MAIN.map(function (q, k) {
+    return '<div class="q" data-q="' + q.key + '"><div class="qt"><span class="qn">' + (k + 1) + '.</span>' + esc(q.text) + '</div>' + scaleHtml(q.key, q.lo, q.hi, q.text) + '</div>';
+  }).join('');
+  var att = '<div class="q" data-q="attention"><div class="qt"><span class="qn">' + (Q_MAIN.length + 1) + '.</span>' + esc(Q_ATTENTION.text) + '</div>' + scaleHtml('attention', '', '', Q_ATTENTION.text) + '</div>';
+  var sus = Q_SUS.map(function (t, k) {
+    return '<div class="q" data-q="sus' + k + '"><div class="qt"><span class="qn">' + (k + 1) + '.</span>' + esc(t) + '</div>' + scaleHtml('sus' + k, 'полностью не согласен(на)', 'полностью согласен(на)', t) + '</div>';
+  }).join('');
+  render(
+    '<div class="eyebrow">Анкета</div><h1>Как вам было работать с платформой?</h1>' +
+    '<p class="survey-intro">Оценивайте саму платформу — список шагов, переходы между ними и кнопки, — а не содержание уроков. Правильных и неправильных ответов нет.</p>' +
+    '<section class="card"><div class="section-title"><span class="no">I</span><h2>Прохождение курса</h2></div>' + main + att + '</section>' +
+    '<section class="card"><div class="section-title"><span class="no">II</span><h2>Удобство платформы</h2></div><p class="muted">Отметьте, насколько вы согласны с каждым утверждением о платформе.</p>' + sus + '</section>' +
+    '<section class="card about"><div class="section-title"><span class="no">III</span><h2>Как была устроена платформа</h2></div>' +
+    '<div class="q" data-q="manip" role="radiogroup" aria-labelledby="manL"><div class="field qt" id="manL">' + esc(Q_MANIP.text) + '</div>' + radios('manip', Q_MANIP.options) + '</div>' +
+    '</section>' +
+    '<section class="card about"><div class="section-title"><span class="no">IV</span><h2>О вас</h2></div>' +
+    '<div class="q" data-q="age"><label class="field qt" for="age">Возраст, полных лет</label><input type="number" id="age" min="18" max="99" inputmode="numeric"></div>' +
+    '<div class="q" data-q="exp" role="radiogroup" aria-labelledby="expL"><div class="field qt" id="expL">Опыт работы с адаптивными образовательными платформами</div>' +
+    radios('exp', [['новичок', 'Новичок'], ['опытный', 'Опытный пользователь'], ['эксперт', 'Эксперт']]) + '</div>' +
+    '<div class="q" data-q="dev" role="radiogroup" aria-labelledby="devL"><div class="field qt" id="devL">С какого устройства вы проходили курс?</div>' +
+    radios('dev', [['смартфон', 'Смартфон'], ['планшет', 'Планшет'], ['ноутбук', 'Ноутбук или компьютер']]) + '</div>' +
+    '</section>' +
+    '<div class="row"><button id="send">Отправить ответы</button></div><div class="err" id="err" role="alert"></div>'
+  );
+  Array.prototype.forEach.call(document.querySelectorAll('.scale'), function (sc) {
+    sc.addEventListener('change', function () {
+      Array.prototype.forEach.call(sc.querySelectorAll('label'), function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
+      sc.parentNode.classList.remove('missing');
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.about .q'), function (q) {
+    q.addEventListener('change', function () { q.classList.remove('missing'); });
+    q.addEventListener('input', function () { q.classList.remove('missing'); });
+  });
+  el('send').onclick = submit;
+}
+
+function val(name) { var x = document.querySelector('input[name="' + name + '"]:checked'); return x ? Number(x.value) : null; }
+
+function submit() {
+  var missing = [];
+  Q_MAIN.forEach(function (q) { if (val(q.key) === null) missing.push(q.key); });
+  if (val('attention') === null) missing.push('attention');
+  for (var k = 0; k < 10; k++) if (val('sus' + k) === null) missing.push('sus' + k);
+  var manEl = document.querySelector('input[name="manip"]:checked');
+  if (!manEl) missing.push('manip');
+  var age = Number(el('age').value);
+  var expEl = document.querySelector('input[name="exp"]:checked'), devEl = document.querySelector('input[name="dev"]:checked');
+  var exp = expEl ? expEl.value : '', dev = devEl ? devEl.value : '';
+  var errs = [];
+  if (missing.length) errs.push('ответьте на все вопросы (не заполненные отмечены «Нужен ответ»)');
+  if (!age || age < 18 || age > 99) { errs.push('укажите возраст'); missing.push('age'); }
+  if (!exp) { errs.push('выберите опыт'); missing.push('exp'); }
+  if (!dev) { errs.push('выберите устройство'); missing.push('dev'); }
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (d) {
+    d.classList.toggle('missing', missing.indexOf(d.getAttribute('data-q')) !== -1);
+  });
+  if (errs.length) {
+    el('err').textContent = 'Пожалуйста, ' + errs.join(', ') + '.';
+    var first = document.querySelector('.q.missing');
+    if (first) {
+      first.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
+      var f = first.querySelector('input'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    return;
+  }
+  var ok = 0; for (var i = 0; i < STEPS.length; i++) if (S.taskOk[i]) ok++;
+  var rec = {
+    pid: S.pid, group: S.group, age: age, experience: exp, device: dev,
+    transparency: val('transparency'), control: val('control'), satisfaction: val('satisfaction'),
+    sus: Q_SUS.map(function (_, k) { return val('sus' + k); }),
+    timeMin: Math.round((S.courseEnd - S.courseStart) / 600) / 100,
+    returns: S.returns, tasksCorrect: ok, order: S.order.join('-'),
+    linear: S.visited.join(',') === STEPS.map(function (_, j) { return j; }).join(',') ? 1 : 0,
+    manip: manEl.value, attention: val('attention'),
+    startedAt: S.startedAt, finishedAt: Date.now(),
+    viewport: window.innerWidth + 'x' + window.innerHeight, events: S.events
+  };
+  el('send').disabled = true; el('err').textContent = ''; el('send').textContent = 'Отправляем…';
+  server('saveResult', rec).then(function () {
+    markDone(S.pid);
+    render('<div class="eyebrow">Готово</div>' +
+      '<div class="done-mark" aria-hidden="true">✓</div><h1>Спасибо за участие!</h1>' +
+      '<div class="card"><p>Ваши ответы сохранены. Исследование сравнивает, как люди воспринимают разные способы организации учебного пути на платформе.</p>' +
+      '<p>Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать. Страницу можно закрыть.</p>' +
+      '<p class="muted" style="margin:0">Код участника: <span class="code">' + esc(S.pid) + '</span></p></div>');
+  }).catch(function () {
+    el('send').disabled = false; el('send').textContent = 'Отправить ответы';
+    el('err').textContent = 'Не удалось отправить. Проверьте интернет и нажмите «Отправить ответы» ещё раз — ответы на странице сохранены.';
+  });
+}
+
+screenConsent();
+</script>
+</body>
+</html>
