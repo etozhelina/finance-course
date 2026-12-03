@@ -819,7 +819,21 @@ var S = {
 };
 
 function t0() { return S.courseStart ? Date.now() - S.courseStart : 0; }
-function log(type, arg) { var e = [t0(), type]; if (arg !== undefined) e.push(arg); S.events.push(e); }
+function log(type, arg) { var e = [t0(), type]; if (arg !== undefined) e.push(arg); S.events.push(e); if (PING_TYPES[type]) ping(type, arg); }
+/* Прогресс: короткая отметка на сервер, чтобы видеть, на каком шаге уходят. Участник её не замечает. */
+var PING_TYPES = { course_start: 1, open_step: 1, finish_step: 1, course_end: 1 };
+var SCREEN = 'consent';
+function ping(type, step) {
+  if (!S.pid || S.pid.slice(1) === '00') return;
+  var d = { pid: S.pid, group: S.group, lang: S.lang, type: type, step: typeof step === 'number' ? step : '', ms: t0(), screen: SCREEN };
+  try {
+    if (hasServer) { google.script.run.withFailureHandler(function () {}).progress(d); return; }
+    var body = JSON.stringify({ action: 'progress', data: d });
+    if (useApi && type === 'leave' && navigator.sendBeacon) { navigator.sendBeacon(API_URL, new Blob([body], { type: 'text/plain;charset=utf-8' })); return; }
+    if (useApi) fetch(API_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).catch(function () {});
+  } catch (e) {}
+}
+window.addEventListener('pagehide', function () { if (S.pid && SCREEN !== 'done') ping('leave', S.current != null ? S.current + 1 : ''); });
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function render(html) { el('app').innerHTML = html; window.scrollTo(0, 0); }
@@ -896,6 +910,7 @@ function screenConsent() {
 }
 
 function screenIntro() {
+  SCREEN = 'intro'; ping('intro');
   var text = S.group === 'А' ? tr('introA') : tr('introP');
   render(
     '<div class="eyebrow">' + tr('course') + '</div><h1>' + COURSE_TITLE + '</h1>' +
@@ -917,6 +932,7 @@ function nextRequired() {   // для А: первый незавершённы�
 }
 
 function screenRoute() {
+  SCREEN = 'route';
   S.current = null;
   var n = S.done.length, all = STEPS.length, req = nextRequired();
   var items = STEPS.map(function (st, i) {
@@ -957,6 +973,7 @@ function feedbackHtml(right, text) {
 }
 
 function openStep(i) {
+  SCREEN = 'step';
   if (S.visited.indexOf(i) !== -1) { S.returns++; log('return', i + 1); }
   else S.visited.push(i);
   S.order.push(i + 1);
@@ -1024,6 +1041,7 @@ function radios(name, list) {
 }
 
 function screenSurvey() {
+  SCREEN = 'survey'; ping('survey_open');
   var main = Q_MAIN.map(function (q, k) {
     return '<div class="q" data-q="' + q.key + '"><div class="qt"><span class="qn">' + (k + 1) + '.</span>' + esc(q.text) + '</div>' + scaleHtml(q.key, q.lo, q.hi, q.text) + '</div>';
   }).join('');
@@ -1114,7 +1132,7 @@ function submit() {
   el('send').disabled = true; el('err').textContent = ''; el('send').textContent = tr('sending');
   server('saveResult', rec).then(function (res) {
     var code = (res && res.code) || S.pid;
-    markDone(code);
+    markDone(code); SCREEN = 'done'; ping('done');
     render('<div class="eyebrow">' + tr('doneEyebrow') + '</div>' +
       '<div class="done-mark" aria-hidden="true">✓</div><h1>' + tr('thanks') + '</h1>' +
       '<div class="card"><p style="margin-top:0">' + tr('yourCode') + '</p>' +
