@@ -208,6 +208,8 @@
   .opt.wrong, .opt.wrong:has(input:checked) { border-color: var(--bad); background: var(--bad-wash); }
   .opt.right span::after { content: " — верный вариант"; color: var(--ok); font-size: 14px; font-weight: 500; }
   .opt.wrong span::after { content: " — неверно"; color: var(--bad); font-size: 14px; font-weight: 500; }
+  html[lang="en"] .opt.right span::after { content: " — correct answer"; }
+  html[lang="en"] .opt.wrong span::after { content: " — incorrect"; }
   .task .check-row { margin-top: var(--s3); }
   .feedback { font-size: 16px; margin-top: var(--s3); }
   .feedback:empty { display: none; }
@@ -246,6 +248,10 @@
   .q.missing::before { content: ""; position: absolute; left: 0; top: var(--s4); bottom: var(--s4); width: 3px; background: var(--bad); }
   .section-title + .q.missing::before { top: 0; }
   .q.missing .qt::after { content: "Нужен ответ"; display: block; font-size: 14px; font-weight: 500; color: var(--bad); margin-top: 2px; }
+  html[lang="en"] .q.missing .qt::after { content: "Answer needed"; }
+  .lang-switch { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s4); }
+  .lang-switch .lbl { font-size: 14px; color: var(--muted); margin-right: var(--s2); }
+  .lang-switch button { min-height: 36px; padding: 6px 14px; font-size: 15px; }
 
   label.field { display: block; font-weight: 500; margin: 0 0 var(--s2); }
   input[type=number] {
@@ -441,6 +447,176 @@ var STEPS = [
 }
 ];
 
+/* English version: same structure, same answer positions, neutral (non-country-specific) examples. */
+var COURSE_TITLE_EN = 'Personal Finance Basics';
+var STEPS_EN = [
+{
+  title: 'Income, expenses and tracking',
+  html:
+  '<p>Personal finance starts not with investing but with a simple question: how much money comes in and where does it go? Without the answer, any plan is guesswork.</p>' +
+  '<h3>Income</h3>' +
+  '<p>Income is everything you receive: salary, scholarship, side jobs, gifts, interest on savings. For planning, what matters is take-home income, i.e. after taxes. If your income is irregular, it is easier to plan around the average over several months or around the minimum amount you almost always get.</p>' +
+  '<h3>Expenses</h3>' +
+  '<p>Expenses are usually split into two groups:</p>' +
+  '<table><tr><th>Group</th><th>What it includes</th><th>Feature</th></tr>' +
+  '<tr><td>Fixed</td><td>Rent or utilities, transport, phone, basic groceries, loan payments</td><td>Repeat every month and are hard to cut quickly</td></tr>' +
+  '<tr><td>Variable</td><td>Cafés, entertainment, extra clothes, subscriptions, taxis</td><td>Change a lot from month to month; this is where money most often “disappears”</td></tr></table>' +
+  '<h3>How to track</h3>' +
+  '<p>The method matters less than doing it regularly. A banking app, a spreadsheet or a notebook all work. To make tracking work:</p>' +
+  '<ul><li>record spending right away or at least once a day;</li>' +
+  '<li>use 8–12 categories, not 40: overly detailed tracking is quickly abandoned;</li>' +
+  '<li>after a month, look at the totals by category — usually at least one number is a surprise.</li></ul>' +
+  '<div class="example">Example. A student tracked her spending for a month and saw that food delivery cost her $470 — more than her transit pass and phone combined. Before tracking, she had guessed about $150.</div>' +
+  '<p>The first month of tracking is not about saving right away but about collecting data. Decisions are better made once the picture is clear.</p>',
+  task: { type: 'single', q: 'Which of these expenses is variable?',
+    options: ['Room rent', 'Monthly loan payment', 'Going to cafés with friends', 'Mobile phone plan'], answer: 2,
+    why: 'Café visits change from month to month and can be cut; rent, a loan payment and a phone plan repeat every month and are fixed.' }
+},
+{
+  title: 'Personal budget and the 50/30/20 rule',
+  html:
+  '<p>A budget is a plan: how you will split your income before you start spending. Tracking answers “where did the money go”; a budget answers “where should it go”.</p>' +
+  '<h3>The 50/30/20 rule</h3>' +
+  '<p>A simple starting point is to split income into three parts:</p>' +
+  '<table><tr><th>Share</th><th>For what</th><th>With an income of $3,000</th></tr>' +
+  '<tr><td>50%</td><td>Needs: housing, food, transport, phone, loans</td><td>$1,500</td></tr>' +
+  '<tr><td>30%</td><td>Wants: entertainment, cafés, shopping, travel</td><td>$900</td></tr>' +
+  '<tr><td>20%</td><td>Savings and paying off debt early</td><td>$600</td></tr></table>' +
+  '<p>This is a guideline, not a law. In a big city with rent, needs often take more than half of income. Then the proportions shift, but the savings share should not disappear completely — even 5–10% is better than nothing.</p>' +
+  '<h3>“Pay yourself first”</h3>' +
+  '<p>A common mistake is to save whatever is left at the end of the month. Usually nothing is left. It is more reliable to move the planned amount to a separate account on payday and live on the rest. Many banks let you set this up automatically.</p>' +
+  '<div class="example">Example. Income is $4,000. Under the 50/30/20 rule, savings are $800. If you move this amount to a savings account right after payday, you will have $9,600 in a year, not counting interest.</div>' +
+  '<p>Review the budget once a month: compare the plan with the actual numbers from tracking and adjust the amounts for the next month.</p>',
+  task: { type: 'single', q: 'Monthly income is $4,000. How much should be saved under the 50/30/20 rule?',
+    options: ['$400', '$800', '$1,200', '$2,000'], answer: 1,
+    why: 'Under the rule, savings are 20% of income: 4,000 × 0.2 = $800.' }
+},
+{
+  title: 'Emergency fund',
+  html:
+  '<p>An emergency fund is money set aside for unexpected situations: losing a job, illness, urgent repairs, moving. It means that in a difficult moment you do not have to borrow at a high interest rate or sell things in a hurry.</p>' +
+  '<h3>How big</h3>' +
+  '<p>The usual recommendation is <b>3–6 months of essential expenses</b>. Count essential spending, not total income: in hard times you can give up cafés and shopping, but not housing and food.</p>' +
+  '<ul><li>3 months — if your income is stable and the household has several sources of income;</li>' +
+  '<li>6 months or more — if your income is irregular, you are a freelancer or the only earner.</li></ul>' +
+  '<h3>Where to keep it</h3>' +
+  '<p>The fund must be both accessible and safe. So it is kept where the money can be withdrawn quickly without losses:</p>' +
+  '<table><tr><th>Suitable</th><th>Not suitable</th></tr>' +
+  '<tr><td>A savings account, or a deposit that can be withdrawn without losing interest</td><td>Stocks and other assets whose value may drop exactly when you need the money</td></tr>' +
+  '<tr><td>A separate card or account not linked to everyday spending</td><td>Cash “under the mattress”: easy to spend and it loses value to inflation</td></tr></table>' +
+  '<div class="example">Example. Essential expenses are $2,000 a month. A minimal 3-month fund is $6,000; a comfortable 6-month fund is $12,000. Saving $600 a month, you will build the minimal fund in 10 months.</div>' +
+  '<p>Until you have an emergency fund, spare money is better put into it rather than into risky investments.</p>',
+  task: { type: 'single', q: 'Essential expenses are $2,000 a month. What is the minimum recommended size of an emergency fund?',
+    options: ['$2,000', '$4,000', '$6,000', '$24,000'], answer: 2,
+    why: 'The minimal fund is 3 months of essential expenses: 2,000 × 3 = $6,000.' }
+},
+{
+  title: 'Compound interest',
+  html:
+  '<p>If you do not withdraw the interest on a deposit but leave it in the account, in the next period that interest itself starts earning interest. This is called <b>compound interest</b>, or compounding.</p>' +
+  '<h3>Formula</h3>' +
+  '<p>The final amount is <b>S = P × (1 + r)<sup>n</sup></b>, where P is the initial amount, r is the rate per period as a fraction (10% = 0.1), and n is the number of periods.</p>' +
+  '<table><tr><th>Term</th><th>Simple interest (interest withdrawn)</th><th>Compound interest (interest stays)</th></tr>' +
+  '<tr><td>1 year</td><td>$11,000</td><td>$11,000</td></tr>' +
+  '<tr><td>2 years</td><td>$12,000</td><td>$12,100</td></tr>' +
+  '<tr><td>5 years</td><td>$15,000</td><td>$16,105</td></tr>' +
+  '<tr><td>10 years</td><td>$20,000</td><td>$25,937</td></tr></table>' +
+  '<p class="muted">Initial amount $10,000, 10% per year, no taxes or top-ups.</p>' +
+  '<p>In the first years the difference is barely noticeable, but over time it grows faster and faster. So the main ally of compound interest is time: starting to save earlier is often better than saving more, but later.</p>' +
+  '<h3>The rule of 72</h3>' +
+  '<p>To quickly estimate how many years it takes for money to double, divide 72 by the annual rate in percent. At 8% a year, money doubles in about 72 / 8 = 9 years; at 12%, in about 6 years.</p>' +
+  '<div class="example">Important. Compound interest also works against you: credit card debt that accrues interest grows by the same formula.</div>',
+  task: { type: 'single', q: 'According to the rule of 72, in roughly how many years will money double at 8% a year?',
+    options: ['About 4 years', 'About 6 years', 'About 9 years', 'About 18 years'], answer: 2,
+    why: '72 / 8 = 9: at 8% a year, money doubles in about 9 years.' }
+},
+{
+  title: 'Inflation and real return',
+  html:
+  '<p>Inflation is the rise of prices over time. If prices rose by 8% in a year, the same amount of money buys about 8% fewer goods a year later. Money that just sits there gradually loses purchasing power.</p>' +
+  '<h3>Nominal and real return</h3>' +
+  '<p><b>Nominal return</b> is the rate the bank promises. <b>Real return</b> shows how much your ability to buy things has actually grown. Approximately:</p>' +
+  '<p><b>real return ≈ nominal return − inflation</b></p>' +
+  '<table><tr><th>Deposit rate</th><th>Inflation</th><th>Real return</th><th>What it means</th></tr>' +
+  '<tr><td>12%</td><td>8%</td><td>≈ 4%</td><td>Savings grow faster than prices</td></tr>' +
+  '<tr><td>8%</td><td>8%</td><td>≈ 0%</td><td>Savings only keep their value</td></tr>' +
+  '<tr><td>6%</td><td>8%</td><td>≈ −2%</td><td>The amount grows, but it buys less</td></tr></table>' +
+  '<p>A negative real return is not always bad: for an emergency fund, safety and access matter more. But for long-term goals, compare returns with inflation rather than just enjoying a bigger number in the account.</p>' +
+  '<div class="example">Example. $10,000 was deposited at 6% a year and became $10,600 a year later. If prices rose by 8%, a basket of goods that cost $10,000 now costs $10,800. The savings are no longer enough to buy it.</div>' +
+  '<p>Official inflation figures are published by national statistics offices and central banks. Your personal inflation may differ: it depends on what exactly you buy.</p>',
+  task: { type: 'single', q: 'A deposit pays 10% a year and annual inflation is 7%. What is the approximate real return?',
+    options: ['About 17%', 'About 10%', 'About 3%', 'About −3%'], answer: 2,
+    why: 'Real return ≈ nominal − inflation: 10% − 7% ≈ 3%.' }
+},
+{
+  title: 'Loans and the true cost of credit',
+  html:
+  '<p>A loan lets you get something or some money now and pay later, but more. To understand how much more, the interest rate in an advert is not enough.</p>' +
+  '<h3>Interest rate and APR</h3>' +
+  '<p>The <b>interest rate</b> shows only the price of using the money. The <b>annual percentage rate (APR)</b> also includes mandatory payments: fees, required insurance, service charges. APR is expressed as a yearly percentage and lenders are generally required to disclose it before you sign.</p>' +
+  '<table><tr><th></th><th>Loan A</th><th>Loan B</th></tr>' +
+  '<tr><td>Advertised rate</td><td>14.9%</td><td>17.5%</td></tr>' +
+  '<tr><td>Required insurance and fees</td><td>Yes</td><td>No</td></tr>' +
+  '<tr><td>APR</td><td>22.3%</td><td>17.9%</td></tr></table>' +
+  '<p>Loan A looks cheaper, but with mandatory payments it is noticeably more expensive. The right way to compare offers is by APR.</p>' +
+  '<h3>How loans are repaid</h3>' +
+  '<ul><li><b>Annuity payment</b> — the same amount every month; at the beginning most of the payment goes to interest.</li>' +
+  '<li><b>Declining payment</b> — the principal is repaid in equal parts and interest is charged on the remaining balance, so payments gradually decrease; the total overpayment is usually smaller.</li></ul>' +
+  '<h3>Credit cards</h3>' +
+  '<p>An interest-free period pays off only if you repay the full amount on time. If you pay only the minimum, interest is charged on the rest and the debt can grow for months.</p>' +
+  '<div class="example">Before signing, look at the APR, the total of all payments over the whole term and which services are included in the loan. Optional services can be declined.</div>',
+  task: { type: 'single', q: 'Two loans: the first has a rate of 14.9% and an APR of 22.3%, the second a rate of 17.5% and an APR of 17.9%. Which is better, all else being equal?',
+    options: ['The first, because its rate is lower', 'The second, because its APR is lower', 'They are the same', 'Impossible to compare without the loan term'], answer: 1,
+    why: 'APR includes both the rate and mandatory payments, so loans should be compared by APR. The second loan has the lower APR.' }
+},
+{
+  title: 'Deposits, savings accounts and protecting savings',
+  html:
+  '<p>Savings are most often kept in term deposits and savings accounts. They differ in terms, not in safety.</p>' +
+  '<table><tr><th></th><th>Term deposit</th><th>Savings account</th></tr>' +
+  '<tr><td>Term</td><td>Fixed: 3 months, a year, several years</td><td>No term</td></tr>' +
+  '<tr><td>Withdrawals</td><td>Early — usually with loss of part of the interest</td><td>At any time</td></tr>' +
+  '<tr><td>Rate</td><td>Fixed for the whole term</td><td>The bank can change it at any time</td></tr>' +
+  '<tr><td>Good for</td><td>Money you will definitely not need before the end of the term</td><td>An emergency fund and savings for near-term goals</td></tr></table>' +
+  '<h3>Deposit insurance</h3>' +
+  '<p>In many countries, bank deposits of individuals are protected by a government deposit insurance scheme. If a bank fails, the scheme pays back deposits up to a limit per person per bank — for example, $250,000 in the US or €100,000 in the EU. In this course, assume the limit is <b>$250,000 per person in one bank, including accrued interest</b>.</p>' +
+  '<p>If your savings exceed the limit, it makes sense to spread them across several banks: the limit applies to each bank separately.</p>' +
+  '<h3>How not to lose money to fraudsters</h3>' +
+  '<ul><li>Never share codes from text messages or push notifications — bank staff never ask for them.</li>' +
+  '<li>There are no “safe accounts”: a request to urgently move money to such an account is a sign of fraud.</li>' +
+  '<li>If in doubt, end the call and phone the bank yourself using the number on your card or the official website.</li></ul>',
+  task: { type: 'single', q: 'A person has $260,000 including interest on a deposit in one bank. With a limit of $250,000 per person per bank, how much is protected if the bank fails?',
+    options: ['$260,000', '$250,000', '$200,000', 'Nothing, deposits are not insured'], answer: 1,
+    why: 'The limit is $250,000 per person in one bank, including interest. The remaining $10,000 can only be claimed in the bank’s liquidation process.' }
+},
+{
+  title: 'Practice: reviewing a financial plan',
+  html:
+  '<p>Apply what you have learned to a real situation. Below is one person’s financial position.</p>' +
+  '<div class="card">' +
+  '<p><b>Alex, 24</b></p>' +
+  '<ul>' +
+  '<li>Income is $3,500 a month; essential expenses are $2,250.</li>' +
+  '<li>Does not track spending; usually nothing is left by the end of the month.</li>' +
+  '<li>Has no separate reserve for unexpected events.</li>' +
+  '<li>Recently took out a loan, choosing the bank with the lowest advertised rate; did not compare APRs.</li>' +
+  '<li>Inherited $300,000 and put the whole amount into one deposit in one bank (the deposit insurance limit is $250,000 per person per bank).</li>' +
+  '<li>The deposit pays 6% a year with inflation around 8%, and Alex thinks his money is growing.</li>' +
+  '</ul></div>' +
+  '<p>Think about which rules from the previous steps are broken here and mark them in the task below. Several answers are correct.</p>',
+  task: { type: 'multi', q: 'What problems are there in Alex’s financial position? Select all that apply.',
+    options: [
+      'No emergency fund',
+      'Income is too high to need a budget',
+      'Essential expenses are well above 50% of income',
+      'The loan was chosen by the advertised rate without comparing APR',
+      'The amount in one bank exceeds the deposit insurance limit',
+      'The real return on the deposit is negative, so savings lose purchasing power'
+    ], answer: [0, 2, 3, 4, 5],
+    why: 'No emergency fund; essential expenses are about 64% of income; the loan was chosen without comparing APR; $300,000 in one bank exceeds the $250,000 limit; at 6% with 8% inflation the real return is about −2%. A budget is useful at any income.' }
+}
+];
+
 /* ======================= Анкета ======================= */
 var Q_MAIN = [
   { key: 'transparency', text: 'Насколько вам был понятен порядок прохождения шагов курса на этой платформе?', lo: 'совсем непонятен', hi: 'полностью понятен' },
@@ -479,9 +655,163 @@ var Q_MANIP = {
   ]
 };
 
+
+/* ======================= Языки ======================= */
+/* Русская версия — как в пилоте. Английская — перевод с нейтральными (не привязанными к стране) примерами;
+   SUS — оригинальные формулировки Брука (1996), «system» заменено на «platform», как «платформа» в русской версии.
+   Коды ответов (группа, опыт, устройство, проверка манипуляции) одинаковы в обоих языках. */
+var LANG = 'ru';
+var BUNDLE = {
+  ru: { title: COURSE_TITLE, steps: STEPS, main: Q_MAIN, extra: Q_EXTRA, attention: Q_ATTENTION, sus: Q_SUS, manip: Q_MANIP },
+  en: {
+    title: COURSE_TITLE_EN, steps: STEPS_EN,
+    main: [
+      { key: 'transparency', text: 'How clear to you was the order of the course steps on this platform?', lo: 'not clear at all', hi: 'completely clear' },
+      { key: 'control', text: 'How much did you feel that you yourself controlled how you went through the course?', lo: 'not at all', hi: 'fully in control' },
+      { key: 'satisfaction', text: 'Overall, how satisfied are you with working on this platform?', lo: 'not at all satisfied', hi: 'completely satisfied' }
+    ],
+    extra: [
+      { key: 'ctrl2', text: 'I could go through the course in the way that suited me.' },
+      { key: 'transp2', text: 'I always knew which step to take next.' },
+      { key: 'ctrl3', text: 'I had the freedom to choose what to study next.' },
+      { key: 'transp3', text: 'I knew how many steps I had completed and how many were left.' },
+      { key: 'ctrl4', text: 'The platform restricted my actions while I was going through the course.' }
+    ],
+    attention: { key: 'attention', text: 'To show that you are reading the questions carefully, select 2 in this row.', lo: '', hi: '', expected: 2 },
+    sus: [
+      'I think that I would like to use this platform frequently.',
+      'I found the platform unnecessarily complex.',
+      'I thought the platform was easy to use.',
+      'I think that I would need the support of a technical person to be able to use this platform.',
+      'I found the various functions in this platform were well integrated.',
+      'I thought there was too much inconsistency in this platform.',
+      'I would imagine that most people would learn to use this platform very quickly.',
+      'I found the platform very cumbersome to use.',
+      'I felt very confident using the platform.',
+      'I needed to learn a lot of things before I could get going with this platform.'
+    ],
+    manip: {
+      text: 'How did the course steps open on this platform?',
+      options: [
+        ['последовательно', 'Steps opened one at a time; the platform set the order'],
+        ['свободно', 'All steps were available at once; I chose the order myself'],
+        ['не помню', 'I don’t remember / not sure']
+      ]
+    }
+  }
+};
+
+var UI = {
+  ru: {
+    pageTitle: 'Учебная платформа', eyebrow: 'Исследование интерфейса', langLabel: 'Язык / Language',
+    doneBefore: 'Вы уже участвовали',
+    doneBeforeText: function (c) { return 'С этого устройства исследование уже пройдено (код <span class="code">' + c + '</span>). Спасибо! Повторно проходить не нужно.'; },
+    consentH: 'Участие в исследовании',
+    kWhat: 'Что это', vWhat: 'Это исследование для магистерской диссертации и курсовой работы в Университете ИТМО.',
+    kDo: 'Что предстоит', vDo: function (t) { return 'Вы пройдёте короткий онлайн-курс «' + t + '» из 8 шагов, а затем ответите на вопросы о том, как вам было работать с платформой.'; },
+    kTime: 'Сколько времени', vTime: 'Это займёт около 20–25 минут.',
+    kData: 'Какие данные', vData: 'Мы не собираем имя, почту и другие данные, по которым вас можно узнать. Записываются ваши ответы и действия в интерфейсе.',
+    kRights: 'Ваши права', vRights: 'Вы можете прекратить участие в любой момент, просто закрыв страницу.',
+    kAsk: 'Просьба', vAsk: 'Пожалуйста, пройдите курс за один раз и не обновляйте страницу до конца.',
+    agree: 'Мне есть 18 лет, я прочитал(а) условия и согласен(на) участвовать', start: 'Начать',
+    needAgree: 'Отметьте согласие, чтобы продолжить.', noServer: 'Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.',
+    introA: 'Шаги курса открываются по порядку: следующий шаг станет доступен, когда вы завершите текущий. Порядок прохождения задан платформой. К уже пройденным шагам можно возвращаться.',
+    introP: 'Все шаги курса открыты сразу. Вы сами выбираете, в каком порядке их проходить, и можете в любой момент вернуться к любому шагу.',
+    course: 'Курс', introText: 'Курс состоит из 8 шагов. В каждом шаге — короткий учебный материал и одно задание. Работайте так, как обычно работали бы с онлайн-курсом.',
+    howTo: 'Как проходить курс', introNote: 'Чтобы курс засчитался, нужно завершить все 8 шагов. После этого откроется короткая анкета.', toCourse: 'Перейти к курсу',
+    tagDone: 'Пройден', tagLocked: 'Закрыт', tagCur: 'Текущий', tagOpen: 'Доступен',
+    plDone: 'пройден', plLocked: 'закрыт', plCur: 'текущий', plOpen: 'доступен', stepN: 'Шаг',
+    hintA: 'Проходите шаги по порядку. Следующий шаг откроется после завершения текущего.',
+    hintP: 'Выберите любой шаг. Порядок прохождения — на ваше усмотрение.',
+    passed: 'Пройдено:', of: 'из', progress: 'Прогресс курса',
+    allDone: '<b>Все шаги пройдены.</b> Осталась короткая анкета.', toSurvey: 'Перейти к анкете',
+    right: 'Верно.', notQuite: 'Не совсем.', nav: 'Навигация', stepOf: function (i, n) { return 'Шаг ' + i + ' из ' + n; },
+    task: 'Задание', kindMulti: 'несколько верных вариантов', kindSingle: 'один верный вариант',
+    check: 'Проверить ответ', finishStep: 'Завершить шаг', back: '← К списку шагов', already: 'Этот шаг уже пройден.',
+    choose: 'Выберите вариант ответа.', checkFirst: 'Сначала выполните задание и нажмите «Проверить ответ».',
+    ofFive: 'из 5', disagree: 'полностью не согласен(на)', agreeA: 'полностью согласен(на)',
+    surveyEyebrow: 'Анкета', surveyH: 'Как вам было работать с платформой?',
+    surveyIntro: 'Оценивайте саму платформу — список шагов, переходы между ними и кнопки, — а не содержание уроков. Правильных и неправильных ответов нет.',
+    sec1: 'Прохождение курса', agreeEach: 'Отметьте, насколько вы согласны с каждым утверждением.',
+    sec2: 'Удобство платформы', agreeEachP: 'Отметьте, насколько вы согласны с каждым утверждением о платформе.',
+    sec3: 'Как была устроена платформа', comment: 'Что в устройстве платформы вам помогало или мешало?', optional: '(необязательно)',
+    commentPh: 'Например: как открывались шаги, навигация, кнопки. Не указывайте личные данные.',
+    sec4: 'О вас', age: 'Возраст, полных лет', exp: 'Опыт работы с адаптивными образовательными платформами',
+    expOpts: [['новичок', 'Новичок'], ['опытный', 'Опытный пользователь'], ['эксперт', 'Эксперт']],
+    dev: 'С какого устройства вы проходили курс?',
+    devOpts: [['смартфон', 'Смартфон'], ['планшет', 'Планшет'], ['ноутбук', 'Ноутбук или компьютер']],
+    send: 'Отправить ответы', sending: 'Отправляем…',
+    eAll: 'ответьте на все вопросы (не заполненные отмечены «Нужен ответ»)', eAge: 'укажите возраст', eExp: 'выберите опыт', eDev: 'выберите устройство',
+    please: 'Пожалуйста, ', sendFail: 'Не удалось отправить. Проверьте интернет и нажмите «Отправить ответы» ещё раз — ответы на странице сохранены.',
+    doneEyebrow: 'Готово', thanks: 'Спасибо за участие!', yourCode: 'Ваш код подтверждения:',
+    codeHint: 'Если вас попросили ввести код (например, в анкете, по ссылке из которой вы пришли), скопируйте его и вставьте в поле ответа.',
+    saved: 'Ваши ответы сохранены. Исследование сравнивает, как люди воспринимают разные способы организации учебного пути на платформе.',
+    noSpoil: 'Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать.'
+  },
+  en: {
+    pageTitle: 'Learning platform', eyebrow: 'Interface study', langLabel: 'Язык / Language',
+    doneBefore: 'You have already taken part',
+    doneBeforeText: function (c) { return 'The study has already been completed on this device (code <span class="code">' + c + '</span>). Thank you! There is no need to take it again.'; },
+    consentH: 'Taking part in the study',
+    kWhat: 'What it is', vWhat: 'This is a study for a master’s thesis and coursework at ITMO University (Saint Petersburg).',
+    kDo: 'What you will do', vDo: function (t) { return 'You will complete a short online course, “' + t + '”, with 8 steps, and then answer questions about what it was like to use the platform.'; },
+    kTime: 'How long', vTime: 'It takes about 20–25 minutes.',
+    kData: 'What data', vData: 'We do not collect your name, email or any other data that could identify you. Your answers and your actions in the interface are recorded.',
+    kRights: 'Your rights', vRights: 'You can stop at any time simply by closing the page.',
+    kAsk: 'Please', vAsk: 'Please complete the course in one sitting and do not reload the page until the end.',
+    agree: 'I am 18 or older, I have read the information above and I agree to take part', start: 'Start',
+    needAgree: 'Please tick the consent box to continue.', noServer: 'Could not reach the server. Check your connection and try again.',
+    introA: 'The course steps open in order: the next step becomes available once you finish the current one. The order is set by the platform. You can go back to steps you have already completed.',
+    introP: 'All course steps are open from the start. You choose the order in which to complete them and can return to any step at any time.',
+    course: 'Course', introText: 'The course has 8 steps. Each step has a short piece of learning material and one task. Work as you normally would with an online course.',
+    howTo: 'How to take the course', introNote: 'To complete the course, finish all 8 steps. A short questionnaire will open after that.', toCourse: 'Go to the course',
+    tagDone: 'Completed', tagLocked: 'Locked', tagCur: 'Current', tagOpen: 'Available',
+    plDone: 'completed', plLocked: 'locked', plCur: 'current', plOpen: 'available', stepN: 'Step',
+    hintA: 'Complete the steps in order. The next step opens after you finish the current one.',
+    hintP: 'Choose any step. The order is up to you.',
+    passed: 'Completed:', of: 'of', progress: 'Course progress',
+    allDone: '<b>All steps completed.</b> Only a short questionnaire is left.', toSurvey: 'Go to the questionnaire',
+    right: 'Correct.', notQuite: 'Not quite.', nav: 'Navigation', stepOf: function (i, n) { return 'Step ' + i + ' of ' + n; },
+    task: 'Task', kindMulti: 'several correct answers', kindSingle: 'one correct answer',
+    check: 'Check answer', finishStep: 'Finish step', back: '← Back to steps', already: 'This step is already completed.',
+    choose: 'Please choose an answer.', checkFirst: 'First do the task and press “Check answer”.',
+    ofFive: 'of 5', disagree: 'strongly disagree', agreeA: 'strongly agree',
+    surveyEyebrow: 'Questionnaire', surveyH: 'What was it like to use the platform?',
+    surveyIntro: 'Please rate the platform itself — the list of steps, moving between them and the buttons — not the content of the lessons. There are no right or wrong answers.',
+    sec1: 'Going through the course', agreeEach: 'Indicate how much you agree with each statement.',
+    sec2: 'Usability of the platform', agreeEachP: 'Indicate how much you agree with each statement about the platform.',
+    sec3: 'How the platform worked', comment: 'What about the way the platform was set up helped or hindered you?', optional: '(optional)',
+    commentPh: 'For example: how the steps opened, navigation, buttons. Please do not include personal data.',
+    sec4: 'About you', age: 'Age, in years', exp: 'Experience with adaptive learning platforms',
+    expOpts: [['новичок', 'Beginner'], ['опытный', 'Experienced user'], ['эксперт', 'Expert']],
+    dev: 'Which device did you use for the course?',
+    devOpts: [['смартфон', 'Smartphone'], ['планшет', 'Tablet'], ['ноутбук', 'Laptop or desktop computer']],
+    send: 'Submit answers', sending: 'Submitting…',
+    eAll: 'answer all questions (unanswered ones are marked “Answer needed”)', eAge: 'enter your age', eExp: 'choose your experience', eDev: 'choose your device',
+    please: 'Please ', sendFail: 'Could not submit. Check your connection and press “Submit answers” again — your answers on this page are kept.',
+    doneEyebrow: 'Done', thanks: 'Thank you for taking part!', yourCode: 'Your confirmation code:',
+    codeHint: 'If you were asked for a code (for example, in the survey that brought you here), copy it and paste it into the answer field.',
+    saved: 'Your answers have been saved. The study compares how people perceive different ways of organising a learning path on a platform.',
+    noSpoil: 'Please do not share details with others who may still take part.'
+  }
+};
+function tr(k) { return UI[LANG][k]; }
+function setLang(l) {
+  LANG = l === 'en' ? 'en' : 'ru';
+  var b = BUNDLE[LANG];
+  COURSE_TITLE = b.title; STEPS = b.steps; Q_MAIN = b.main; Q_EXTRA = b.extra; Q_ATTENTION = b.attention; Q_SUS = b.sus; Q_MANIP = b.manip;
+  document.documentElement.lang = LANG;
+  document.title = tr('pageTitle');
+}
+function initialLang() {
+  var m = /[?&]lang=(en|ru)\b/i.exec(location.search);
+  if (m) return m[1].toLowerCase();
+  try { return /^ru|^uk|^be|^kk/i.test(navigator.language || '') ? 'ru' : 'en'; } catch (e) { return 'ru'; }
+}
+
 /* ======================= Состояние ======================= */
 var S = {
-  pid: null, group: null,
+  pid: null, group: null, lang: 'ru',
   startedAt: null, courseStart: null, courseEnd: null,
   done: [], visited: [], current: null, returns: 0, order: [],
   taskOk: {}, events: [],
@@ -514,7 +844,7 @@ function server(fn, arg) {
         .catch(rej);
     }
     // локальная проверка без сервера (файл открыт с диска)
-    if (fn === 'nextParticipant') return res({ pid: 'M00', num: 0, group: (decodeURIComponent(location.hash) === '#П' ? 'П' : 'А') });
+    if (fn === 'nextParticipant') return res({ pid: (arg === 'en' ? 'E' : 'M') + '00', num: 0, group: (decodeURIComponent(location.hash) === '#П' ? 'П' : 'А') });
     res(true);
   });
 }
@@ -531,47 +861,48 @@ var ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
 function screenConsent() {
   var prev = alreadyDone();
   if (prev) {
-    render('<div class="eyebrow">Исследование интерфейса</div><h1>Вы уже участвовали</h1>' +
-      '<div class="card"><p style="margin:0">С этого устройства исследование уже пройдено (код <span class="code">' + esc(prev) + '</span>). Спасибо! Повторно проходить не нужно.</p></div>');
+    render('<div class="eyebrow">' + tr('eyebrow') + '</div><h1>' + tr('doneBefore') + '</h1>' +
+      '<div class="card"><p style="margin:0">' + tr('doneBeforeText')(esc(prev)) + '</p></div>');
     return;
   }
+  function li(k, v) { return '<li><span class="k">' + tr(k) + '</span><div class="v"><p>' + v + '</p></div></li>'; }
   render(
-    '<div class="eyebrow">Исследование интерфейса</div>' +
-    '<h1>Участие в исследовании</h1>' +
+    '<div class="lang-switch" role="group" aria-label="Язык / Language"><span class="lbl">Язык / Language:</span>' +
+      '<button type="button" class="' + (LANG === 'ru' ? '' : 'secondary') + '" data-lang="ru" aria-pressed="' + (LANG === 'ru') + '" lang="ru">Русский</button>' +
+      '<button type="button" class="' + (LANG === 'en' ? '' : 'secondary') + '" data-lang="en" aria-pressed="' + (LANG === 'en') + '" lang="en">English</button></div>' +
+    '<div class="eyebrow">' + tr('eyebrow') + '</div>' +
+    '<h1>' + tr('consentH') + '</h1>' +
     '<div class="card"><ul class="terms">' +
-      '<li><span class="k">Что это</span><div class="v"><p>Это исследование для магистерской диссертации и курсовой работы в Университете ИТМО.</p></div></li>' +
-      '<li><span class="k">Что предстоит</span><div class="v"><p>Вы пройдёте короткий онлайн-курс «' + COURSE_TITLE + '» из 8 шагов, а затем ответите на вопросы о том, как вам было работать с платформой.</p></div></li>' +
-      '<li><span class="k">Сколько времени</span><div class="v"><p>Это займёт около 20–25 минут.</p></div></li>' +
-      '<li><span class="k">Какие данные</span><div class="v"><p>Мы не собираем имя, почту и другие данные, по которым вас можно узнать. Записываются ваши ответы и действия в интерфейсе.</p></div></li>' +
-      '<li><span class="k">Ваши права</span><div class="v"><p>Вы можете прекратить участие в любой момент, просто закрыв страницу.</p></div></li>' +
-      '<li><span class="k">Просьба</span><div class="v"><p>Пожалуйста, пройдите курс за один раз и не обновляйте страницу до конца.</p></div></li>' +
+      li('kWhat', tr('vWhat')) + li('kDo', tr('vDo')(esc(COURSE_TITLE))) + li('kTime', tr('vTime')) +
+      li('kData', tr('vData')) + li('kRights', tr('vRights')) + li('kAsk', tr('vAsk')) +
     '</ul></div>' +
-    '<label class="consent"><input type="checkbox" id="agree"><span>Мне есть 18 лет, я прочитал(а) условия и согласен(на) участвовать</span></label>' +
-    '<div class="row"><button id="go">Начать</button></div><div class="err" id="err" role="alert"></div>'
+    '<label class="consent"><input type="checkbox" id="agree"><span>' + tr('agree') + '</span></label>' +
+    '<div class="row"><button id="go">' + tr('start') + '</button></div><div class="err" id="err" role="alert"></div>'
   );
+  Array.prototype.forEach.call(document.querySelectorAll('.lang-switch button'), function (b) {
+    b.onclick = function () { if (b.getAttribute('data-lang') !== LANG) { setLang(b.getAttribute('data-lang')); screenConsent(); } };
+  });
   el('go').onclick = function () {
-    if (!el('agree').checked) { el('err').textContent = 'Отметьте согласие, чтобы продолжить.'; return; }
+    if (!el('agree').checked) { el('err').textContent = tr('needAgree'); return; }
     el('go').disabled = true; el('err').textContent = '';
-    server('nextParticipant').then(function (p) {
-      S.pid = p.pid; S.group = p.group; S.startedAt = Date.now();
+    server('nextParticipant', LANG).then(function (p) {
+      S.pid = p.pid; S.group = p.group; S.lang = LANG; S.startedAt = Date.now();
       screenIntro();
     }).catch(function () {
       el('go').disabled = false;
-      el('err').textContent = 'Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.';
+      el('err').textContent = tr('noServer');
     });
   };
 }
 
 function screenIntro() {
-  var text = S.group === 'А'
-    ? 'Шаги курса открываются по порядку: следующий шаг станет доступен, когда вы завершите текущий. Порядок прохождения задан платформой. К уже пройденным шагам можно возвращаться.'
-    : 'Все шаги курса открыты сразу. Вы сами выбираете, в каком порядке их проходить, и можете в любой момент вернуться к любому шагу.';
+  var text = S.group === 'А' ? tr('introA') : tr('introP');
   render(
-    '<div class="eyebrow">Курс</div><h1>' + COURSE_TITLE + '</h1>' +
-    '<div class="card"><p>Курс состоит из 8 шагов. В каждом шаге — короткий учебный материал и одно задание. Работайте так, как обычно работали бы с онлайн-курсом.</p>' +
-    '<div class="rule-callout"><span class="label">Как проходить курс</span><p>' + text + '</p></div>' +
-    '<p class="muted" style="margin:var(--s4) 0 0">Чтобы курс засчитался, нужно завершить все 8 шагов. После этого откроется короткая анкета.</p></div>' +
-    '<div class="row"><button id="go">Перейти к курсу</button></div>'
+    '<div class="eyebrow">' + tr('course') + '</div><h1>' + COURSE_TITLE + '</h1>' +
+    '<div class="card"><p>' + tr('introText') + '</p>' +
+    '<div class="rule-callout"><span class="label">' + tr('howTo') + '</span><p>' + text + '</p></div>' +
+    '<p class="muted" style="margin:var(--s4) 0 0">' + tr('introNote') + '</p></div>' +
+    '<div class="row"><button id="go">' + tr('toCourse') + '</button></div>'
   );
   el('go').onclick = function () { S.courseStart = Date.now(); log('course_start', S.group); screenRoute(); };
 }
@@ -592,22 +923,21 @@ function screenRoute() {
     var done = S.done.indexOf(i) !== -1, open = isOpen(i);
     var isCur = S.group === 'А' && i === req;
     var cls = 'step' + (done ? ' done' : '') + (!open ? ' locked' : '') + (isCur ? ' current' : '');
-    var tag = done ? ICON_CHECK + 'Пройден' : (!open ? ICON_LOCK + 'Закрыт' : (isCur ? 'Текущий' : 'Доступен'));
-    var plain = done ? 'пройден' : (!open ? 'закрыт' : (isCur ? 'текущий' : 'доступен'));
+    var tag = done ? ICON_CHECK + tr('tagDone') : (!open ? ICON_LOCK + tr('tagLocked') : (isCur ? tr('tagCur') : tr('tagOpen')));
+    var plain = done ? tr('plDone') : (!open ? tr('plLocked') : (isCur ? tr('plCur') : tr('plOpen')));
     return '<li><button class="' + cls + '" data-i="' + i + '"' + (!open ? ' aria-disabled="true"' : '') +
-      (isCur ? ' aria-current="step"' : '') + ' aria-label="Шаг ' + (i + 1) + ': ' + esc(st.title) + ', ' + plain + '">' +
+      (isCur ? ' aria-current="step"' : '') + ' aria-label="' + tr('stepN') + ' ' + (i + 1) + ': ' + esc(st.title) + ', ' + plain + '">' +
       '<span class="num" aria-hidden="true">' + (done ? '✓' : (i + 1)) + '</span><span class="title">' + esc(st.title) + '</span>' +
       '<span class="tag" aria-hidden="true">' + tag + '</span></button></li>';
   }).join('');
-  var hint = S.group === 'А' ? 'Проходите шаги по порядку. Следующий шаг откроется после завершения текущего.'
-                             : 'Выберите любой шаг. Порядок прохождения — на ваше усмотрение.';
+  var hint = S.group === 'А' ? tr('hintA') : tr('hintP');
   render(
-    '<div class="eyebrow">Курс</div><h1>' + COURSE_TITLE + '</h1>' +
-    '<div class="progress-line"><span class="count">Пройдено: <b>' + n + '</b> из ' + all + '</span>' +
-    '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + all + '" aria-valuenow="' + n + '" aria-label="Прогресс курса"><div style="width:' + Math.round(100 * n / all) + '%"></div></div></div>' +
+    '<div class="eyebrow">' + tr('course') + '</div><h1>' + COURSE_TITLE + '</h1>' +
+    '<div class="progress-line"><span class="count">' + tr('passed') + ' <b>' + n + '</b> ' + tr('of') + ' ' + all + '</span>' +
+    '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + all + '" aria-valuenow="' + n + '" aria-label="' + tr('progress') + '"><div style="width:' + Math.round(100 * n / all) + '%"></div></div></div>' +
     '<div class="note">' + hint + '</div>' +
     '<ol class="steps">' + items + '</ol>' +
-    (n === all ? '<div class="card finish-card"><p><b>Все шаги пройдены.</b> Осталась короткая анкета.</p><button id="finish">Перейти к анкете</button></div>' : '')
+    (n === all ? '<div class="card finish-card"><p>' + tr('allDone') + '</p><button id="finish">' + tr('toSurvey') + '</button></div>' : '')
   );
   Array.prototype.forEach.call(document.querySelectorAll('.step'), function (b) {
     b.onclick = function () {
@@ -623,7 +953,7 @@ function screenRoute() {
 
 function feedbackHtml(right, text) {
   return '<div class="fb ' + (right ? 'ok' : 'no') + '"><span class="ic" aria-hidden="true">' + (right ? '✓' : '✕') + '</span>' +
-    '<div><b>' + (right ? 'Верно.' : 'Не совсем.') + '</b> ' + esc(text) + '</div></div>';
+    '<div><b>' + (right ? tr('right') : tr('notQuite')) + '</b> ' + esc(text) + '</div></div>';
 }
 
 function openStep(i) {
@@ -637,24 +967,24 @@ function openStep(i) {
     return '<label class="opt" data-k="' + k + '"><input type="' + (tk.type === 'multi' ? 'checkbox' : 'radio') + '" name="t" value="' + k + '"><span>' + esc(o) + '</span></label>';
   }).join('');
   render(
-    '<nav class="crumb" aria-label="Навигация"><a href="#" id="crumb">' + COURSE_TITLE + '</a><span class="sep" aria-hidden="true">›</span>Шаг ' + (i + 1) + ' из ' + STEPS.length + '</nav>' +
+    '<nav class="crumb" aria-label="' + tr('nav') + '"><a href="#" id="crumb">' + COURSE_TITLE + '</a><span class="sep" aria-hidden="true">›</span>' + tr('stepOf')(i + 1, STEPS.length) + '</nav>' +
     '<h1>' + esc(st.title) + '</h1>' +
     '<article class="card content">' + st.html + '</article>' +
     '<section class="card task" aria-labelledby="taskTitle">' +
-      '<div class="task-head"><h3 id="taskTitle">Задание</h3><span class="kind">' + (tk.type === 'multi' ? 'несколько верных вариантов' : 'один верный вариант') + '</span></div>' +
+      '<div class="task-head"><h3 id="taskTitle">' + tr('task') + '</h3><span class="kind">' + (tk.type === 'multi' ? tr('kindMulti') : tr('kindSingle')) + '</span></div>' +
       '<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend class="q-text" style="padding:0">' + esc(tk.q) + '</legend>' + opts + '</fieldset>' +
-      '<div class="check-row"><button class="secondary" id="check">Проверить ответ</button></div>' +
+      '<div class="check-row"><button class="secondary" id="check">' + tr('check') + '</button></div>' +
       '<div class="feedback" id="fb" role="status" aria-live="polite"></div>' +
-      '<div class="task-actions"><div class="row"><button id="finishStep"' + (done ? ' class="hidden"' : '') + '>Завершить шаг</button>' +
-      '<button class="secondary" id="back">← К списку шагов</button></div>' +
+      '<div class="task-actions"><div class="row"><button id="finishStep"' + (done ? ' class="hidden"' : '') + '>' + tr('finishStep') + '</button>' +
+      '<button class="secondary" id="back">' + tr('back') + '</button></div>' +
       '<div class="err" id="err" role="alert"></div></div>' +
     '</section>'
   );
   var checked = done;
-  if (done) el('fb').innerHTML = '<div class="fb info">Этот шаг уже пройден.</div>';
+  if (done) el('fb').innerHTML = '<div class="fb info">' + tr('already') + '</div>';
   el('check').onclick = function () {
     var sel = Array.prototype.map.call(document.querySelectorAll('.opt input:checked'), function (x) { return Number(x.value); });
-    if (!sel.length) { el('fb').innerHTML = '<div class="fb no"><span class="ic" aria-hidden="true">!</span><div>Выберите вариант ответа.</div></div>'; return; }
+    if (!sel.length) { el('fb').innerHTML = '<div class="fb no"><span class="ic" aria-hidden="true">!</span><div>' + tr('choose') + '</div></div>'; return; }
     var right = tk.type === 'multi'
       ? (sel.length === tk.answer.length && sel.every(function (k) { return tk.answer.indexOf(k) !== -1; }))
       : sel[0] === tk.answer;
@@ -672,7 +1002,7 @@ function openStep(i) {
     checked = true;
   };
   el('finishStep').onclick = function () {
-    if (!checked) { el('err').textContent = 'Сначала выполните задание и нажмите «Проверить ответ».'; return; }
+    if (!checked) { el('err').textContent = tr('checkFirst'); return; }
     if (S.done.indexOf(i) === -1) S.done.push(i);
     log('finish_step', i + 1);
     screenRoute();
@@ -683,7 +1013,7 @@ function openStep(i) {
 
 function scaleHtml(name, lo, hi, label) {
   var cells = '';
-  for (var v = 1; v <= 5; v++) cells += '<label><input type="radio" name="' + name + '" value="' + v + '" aria-label="' + v + ' из 5"><span aria-hidden="true">' + v + '</span></label>';
+  for (var v = 1; v <= 5; v++) cells += '<label><input type="radio" name="' + name + '" value="' + v + '" aria-label="' + v + ' ' + tr('ofFive') + '"><span aria-hidden="true">' + v + '</span></label>';
   return '<div class="scale" data-name="' + name + '" role="radiogroup" aria-label="' + esc(label) + '">' + cells + '</div>' + (lo ? '<div class="anchors" aria-hidden="true"><span>1 — ' + esc(lo) + '</span><span>5 — ' + esc(hi) + '</span></div>' : '');
 }
 
@@ -699,30 +1029,30 @@ function screenSurvey() {
   }).join('');
   var att = '<div class="q" data-q="attention"><div class="qt"><span class="qn">' + (Q_MAIN.length + 1) + '.</span>' + esc(Q_ATTENTION.text) + '</div>' + scaleHtml('attention', '', '', Q_ATTENTION.text) + '</div>';
   var extra = Q_EXTRA.map(function (q, k) {
-    return '<div class="q" data-q="' + q.key + '"><div class="qt"><span class="qn">' + (Q_MAIN.length + 2 + k) + '.</span>' + esc(q.text) + '</div>' + scaleHtml(q.key, 'полностью не согласен(на)', 'полностью согласен(на)', q.text) + '</div>';
+    return '<div class="q" data-q="' + q.key + '"><div class="qt"><span class="qn">' + (Q_MAIN.length + 2 + k) + '.</span>' + esc(q.text) + '</div>' + scaleHtml(q.key, tr('disagree'), tr('agreeA'), q.text) + '</div>';
   }).join('');
   var sus = Q_SUS.map(function (t, k) {
-    return '<div class="q" data-q="sus' + k + '"><div class="qt"><span class="qn">' + (k + 1) + '.</span>' + esc(t) + '</div>' + scaleHtml('sus' + k, 'полностью не согласен(на)', 'полностью согласен(на)', t) + '</div>';
+    return '<div class="q" data-q="sus' + k + '"><div class="qt"><span class="qn">' + (k + 1) + '.</span>' + esc(t) + '</div>' + scaleHtml('sus' + k, tr('disagree'), tr('agreeA'), t) + '</div>';
   }).join('');
   render(
-    '<div class="eyebrow">Анкета</div><h1>Как вам было работать с платформой?</h1>' +
-    '<p class="survey-intro">Оценивайте саму платформу — список шагов, переходы между ними и кнопки, — а не содержание уроков. Правильных и неправильных ответов нет.</p>' +
-    '<section class="card"><div class="section-title"><span class="no">I</span><h2>Прохождение курса</h2></div>' + main + att +
-    '<p class="muted">Отметьте, насколько вы согласны с каждым утверждением.</p>' + extra + '</section>' +
-    '<section class="card"><div class="section-title"><span class="no">II</span><h2>Удобство платформы</h2></div><p class="muted">Отметьте, насколько вы согласны с каждым утверждением о платформе.</p>' + sus + '</section>' +
-    '<section class="card about"><div class="section-title"><span class="no">III</span><h2>Как была устроена платформа</h2></div>' +
+    '<div class="eyebrow">' + tr('surveyEyebrow') + '</div><h1>' + tr('surveyH') + '</h1>' +
+    '<p class="survey-intro">' + tr('surveyIntro') + '</p>' +
+    '<section class="card"><div class="section-title"><span class="no">I</span><h2>' + tr('sec1') + '</h2></div>' + main + att +
+    '<p class="muted">' + tr('agreeEach') + '</p>' + extra + '</section>' +
+    '<section class="card"><div class="section-title"><span class="no">II</span><h2>' + tr('sec2') + '</h2></div><p class="muted">' + tr('agreeEachP') + '</p>' + sus + '</section>' +
+    '<section class="card about"><div class="section-title"><span class="no">III</span><h2>' + tr('sec3') + '</h2></div>' +
     '<div class="q" data-q="manip" role="radiogroup" aria-labelledby="manL"><div class="field qt" id="manL">' + esc(Q_MANIP.text) + '</div>' + radios('manip', Q_MANIP.options) + '</div>' +
-    '<div class="q" data-q="comment"><label class="field qt" for="comment">Что в устройстве платформы вам помогало или мешало? <span class="muted">(необязательно)</span></label>' +
-    '<textarea id="comment" rows="4" maxlength="1000" placeholder="Например: как открывались шаги, навигация, кнопки. Не указывайте личные данные."></textarea></div>' +
+    '<div class="q" data-q="comment"><label class="field qt" for="comment">' + tr('comment') + ' <span class="muted">' + tr('optional') + '</span></label>' +
+    '<textarea id="comment" rows="4" maxlength="1000" placeholder="' + esc(tr('commentPh')) + '"></textarea></div>' +
     '</section>' +
-    '<section class="card about"><div class="section-title"><span class="no">IV</span><h2>О вас</h2></div>' +
-    '<div class="q" data-q="age"><label class="field qt" for="age">Возраст, полных лет</label><input type="number" id="age" min="18" max="99" inputmode="numeric"></div>' +
-    '<div class="q" data-q="exp" role="radiogroup" aria-labelledby="expL"><div class="field qt" id="expL">Опыт работы с адаптивными образовательными платформами</div>' +
-    radios('exp', [['новичок', 'Новичок'], ['опытный', 'Опытный пользователь'], ['эксперт', 'Эксперт']]) + '</div>' +
-    '<div class="q" data-q="dev" role="radiogroup" aria-labelledby="devL"><div class="field qt" id="devL">С какого устройства вы проходили курс?</div>' +
-    radios('dev', [['смартфон', 'Смартфон'], ['планшет', 'Планшет'], ['ноутбук', 'Ноутбук или компьютер']]) + '</div>' +
+    '<section class="card about"><div class="section-title"><span class="no">IV</span><h2>' + tr('sec4') + '</h2></div>' +
+    '<div class="q" data-q="age"><label class="field qt" for="age">' + tr('age') + '</label><input type="number" id="age" min="18" max="99" inputmode="numeric"></div>' +
+    '<div class="q" data-q="exp" role="radiogroup" aria-labelledby="expL"><div class="field qt" id="expL">' + tr('exp') + '</div>' +
+    radios('exp', tr('expOpts')) + '</div>' +
+    '<div class="q" data-q="dev" role="radiogroup" aria-labelledby="devL"><div class="field qt" id="devL">' + tr('dev') + '</div>' +
+    radios('dev', tr('devOpts')) + '</div>' +
     '</section>' +
-    '<div class="row"><button id="send">Отправить ответы</button></div><div class="err" id="err" role="alert"></div>'
+    '<div class="row"><button id="send">' + tr('send') + '</button></div><div class="err" id="err" role="alert"></div>'
   );
   Array.prototype.forEach.call(document.querySelectorAll('.scale'), function (sc) {
     sc.addEventListener('change', function () {
@@ -751,15 +1081,15 @@ function submit() {
   var expEl = document.querySelector('input[name="exp"]:checked'), devEl = document.querySelector('input[name="dev"]:checked');
   var exp = expEl ? expEl.value : '', dev = devEl ? devEl.value : '';
   var errs = [];
-  if (missing.length) errs.push('ответьте на все вопросы (не заполненные отмечены «Нужен ответ»)');
-  if (!age || age < 18 || age > 99) { errs.push('укажите возраст'); missing.push('age'); }
-  if (!exp) { errs.push('выберите опыт'); missing.push('exp'); }
-  if (!dev) { errs.push('выберите устройство'); missing.push('dev'); }
+  if (missing.length) errs.push(tr('eAll'));
+  if (!age || age < 18 || age > 99) { errs.push(tr('eAge')); missing.push('age'); }
+  if (!exp) { errs.push(tr('eExp')); missing.push('exp'); }
+  if (!dev) { errs.push(tr('eDev')); missing.push('dev'); }
   Array.prototype.forEach.call(document.querySelectorAll('.q'), function (d) {
     d.classList.toggle('missing', missing.indexOf(d.getAttribute('data-q')) !== -1);
   });
   if (errs.length) {
-    el('err').textContent = 'Пожалуйста, ' + errs.join(', ') + '.';
+    el('err').textContent = tr('please') + errs.join(', ') + '.';
     var first = document.querySelector('.q.missing');
     if (first) {
       first.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
@@ -769,7 +1099,7 @@ function submit() {
   }
   var ok = 0; for (var i = 0; i < STEPS.length; i++) if (S.taskOk[i]) ok++;
   var rec = {
-    pid: S.pid, group: S.group, age: age, experience: exp, device: dev,
+    pid: S.pid, group: S.group, lang: S.lang, age: age, experience: exp, device: dev,
     transparency: val('transparency'), control: val('control'), satisfaction: val('satisfaction'),
     ctrl2: val('ctrl2'), ctrl3: val('ctrl3'), ctrl4: val('ctrl4'), transp2: val('transp2'), transp3: val('transp3'),
     comment: (el('comment').value || '').trim().slice(0, 1000),
@@ -781,23 +1111,24 @@ function submit() {
     startedAt: S.startedAt, finishedAt: Date.now(),
     viewport: window.innerWidth + 'x' + window.innerHeight, events: S.events
   };
-  el('send').disabled = true; el('err').textContent = ''; el('send').textContent = 'Отправляем…';
+  el('send').disabled = true; el('err').textContent = ''; el('send').textContent = tr('sending');
   server('saveResult', rec).then(function (res) {
     var code = (res && res.code) || S.pid;
     markDone(code);
-    render('<div class="eyebrow">Готово</div>' +
-      '<div class="done-mark" aria-hidden="true">✓</div><h1>Спасибо за участие!</h1>' +
-      '<div class="card"><p style="margin-top:0">Ваш код подтверждения:</p>' +
+    render('<div class="eyebrow">' + tr('doneEyebrow') + '</div>' +
+      '<div class="done-mark" aria-hidden="true">✓</div><h1>' + tr('thanks') + '</h1>' +
+      '<div class="card"><p style="margin-top:0">' + tr('yourCode') + '</p>' +
       '<p><span class="code code-big" id="ccode">' + esc(code) + '</span></p>' +
-      '<p class="muted">Если вас попросили ввести код (например, в Яндекс Заданиях), скопируйте его и вставьте в поле ответа.</p></div>' +
-      '<div class="card"><p style="margin-top:0">Ваши ответы сохранены. Исследование сравнивает, как люди воспринимают разные способы организации учебного пути на платформе.</p>' +
-      '<p style="margin-bottom:0">Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать.</p></div>');
+      '<p class="muted">' + tr('codeHint') + '</p></div>' +
+      '<div class="card"><p style="margin-top:0">' + tr('saved') + '</p>' +
+      '<p style="margin-bottom:0">' + tr('noSpoil') + '</p></div>');
   }).catch(function () {
-    el('send').disabled = false; el('send').textContent = 'Отправить ответы';
-    el('err').textContent = 'Не удалось отправить. Проверьте интернет и нажмите «Отправить ответы» ещё раз — ответы на странице сохранены.';
+    el('send').disabled = false; el('send').textContent = tr('send');
+    el('err').textContent = tr('sendFail');
   });
 }
 
+setLang(initialLang());
 screenConsent();
 </script>
 </body>
