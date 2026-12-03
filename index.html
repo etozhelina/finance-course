@@ -705,7 +705,7 @@ var UI = {
   ru: {
     pageTitle: 'Учебная платформа', eyebrow: 'Исследование интерфейса', langLabel: 'Язык / Language',
     doneBefore: 'Вы уже участвовали',
-    doneBeforeText: function (c) { return 'С этого устройства исследование уже пройдено (код <span class="code">' + c + '</span>). Спасибо! Повторно проходить не нужно.'; },
+    doneBeforeText: function () { return 'С этого устройства исследование уже пройдено. Спасибо! Повторно проходить не нужно.'; },
     consentH: 'Участие в исследовании',
     kWhat: 'Что это', vWhat: 'Это исследование для магистерской диссертации и курсовой работы в Университете ИТМО.',
     kDo: 'Что предстоит', vDo: function (t) { return 'Вы пройдёте короткий онлайн-курс «' + t + '» из 8 шагов, а затем ответите на вопросы о том, как вам было работать с платформой.'; },
@@ -751,7 +751,7 @@ var UI = {
   en: {
     pageTitle: 'Learning platform', eyebrow: 'Interface study', langLabel: 'Язык / Language',
     doneBefore: 'You have already taken part',
-    doneBeforeText: function (c) { return 'The study has already been completed on this device (code <span class="code">' + c + '</span>). Thank you! There is no need to take it again.'; },
+    doneBeforeText: function () { return 'The study has already been completed on this device. Thank you! There is no need to take it again.'; },
     consentH: 'Taking part in the study',
     kWhat: 'What it is', vWhat: 'This is a study for a master’s thesis and coursework at ITMO University (Saint Petersburg).',
     kDo: 'What you will do', vDo: function (t) { return 'You will complete a short online course, “' + t + '”, with 8 steps, and then answer questions about what it was like to use the platform.'; },
@@ -876,7 +876,7 @@ function screenConsent() {
   var prev = alreadyDone();
   if (prev) {
     render('<div class="eyebrow">' + tr('eyebrow') + '</div><h1>' + tr('doneBefore') + '</h1>' +
-      '<div class="card"><p style="margin:0">' + tr('doneBeforeText')(esc(prev)) + '</p></div>');
+      '<div class="card"><p style="margin:0">' + tr('doneBeforeText')() + '</p></div>');
     return;
   }
   function li(k, v) { return '<li><span class="k">' + tr(k) + '</span><div class="v"><p>' + v + '</p></div></li>'; }
@@ -1135,9 +1135,6 @@ function submit() {
     markDone(code); SCREEN = 'done'; ping('done');
     render('<div class="eyebrow">' + tr('doneEyebrow') + '</div>' +
       '<div class="done-mark" aria-hidden="true">✓</div><h1>' + tr('thanks') + '</h1>' +
-      '<div class="card"><p style="margin-top:0">' + tr('yourCode') + '</p>' +
-      '<p><span class="code code-big" id="ccode">' + esc(code) + '</span></p>' +
-      '<p class="muted">' + tr('codeHint') + '</p></div>' +
       '<div class="card"><p style="margin-top:0">' + tr('saved') + '</p>' +
       '<p style="margin-bottom:0">' + tr('noSpoil') + '</p></div>');
   }).catch(function () {
