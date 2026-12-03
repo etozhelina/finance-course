@@ -252,6 +252,8 @@
     font: inherit; width: 100%; max-width: 200px; min-height: 48px; padding: 10px 12px; color: var(--ink);
     border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet);
   }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 10px 12px; resize: vertical; min-height: 96px; }
+  textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--ink-2); }
   input[type=number]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--ink-2); }
   .about .opt { max-width: 420px; }
 
@@ -444,6 +446,15 @@ var Q_MAIN = [
   { key: 'transparency', text: 'Насколько вам был понятен порядок прохождения шагов курса на этой платформе?', lo: 'совсем непонятен', hi: 'полностью понятен' },
   { key: 'control', text: 'Насколько вы чувствовали, что сами управляете тем, как проходите курс?', lo: 'совсем не чувствовал(а)', hi: 'полностью управлял(а)' },
   { key: 'satisfaction', text: 'Насколько вы в целом удовлетворены работой с этой платформой?', lo: 'совсем не удовлетворён(а)', hi: 'полностью удовлетворён(а)' }
+];
+/* Дополнительные пункты: превращают контроль и прозрачность в многопунктовые шкалы.
+   Стоят после трёх исходных вопросов пилота, чтобы не менять их контекст. ctrl4 — обратный. */
+var Q_EXTRA = [
+  { key: 'ctrl2', text: 'Я мог(ла) проходить курс так, как удобно мне.' },
+  { key: 'transp2', text: 'Я всегда понимал(а), какой шаг проходить дальше.' },
+  { key: 'ctrl3', text: 'У меня была свобода выбирать, что изучать дальше.' },
+  { key: 'transp3', text: 'Я понимал(а), сколько шагов уже пройдено и сколько осталось.' },
+  { key: 'ctrl4', text: 'Платформа ограничивала мои действия при прохождении курса.' }
 ];
 var Q_ATTENTION = { key: 'attention', text: 'Чтобы показать, что вы внимательно читаете вопросы, выберите в этой строке 2.', lo: '', hi: '', expected: 2 };
 var Q_SUS = [
@@ -687,16 +698,22 @@ function screenSurvey() {
     return '<div class="q" data-q="' + q.key + '"><div class="qt"><span class="qn">' + (k + 1) + '.</span>' + esc(q.text) + '</div>' + scaleHtml(q.key, q.lo, q.hi, q.text) + '</div>';
   }).join('');
   var att = '<div class="q" data-q="attention"><div class="qt"><span class="qn">' + (Q_MAIN.length + 1) + '.</span>' + esc(Q_ATTENTION.text) + '</div>' + scaleHtml('attention', '', '', Q_ATTENTION.text) + '</div>';
+  var extra = Q_EXTRA.map(function (q, k) {
+    return '<div class="q" data-q="' + q.key + '"><div class="qt"><span class="qn">' + (Q_MAIN.length + 2 + k) + '.</span>' + esc(q.text) + '</div>' + scaleHtml(q.key, 'полностью не согласен(на)', 'полностью согласен(на)', q.text) + '</div>';
+  }).join('');
   var sus = Q_SUS.map(function (t, k) {
     return '<div class="q" data-q="sus' + k + '"><div class="qt"><span class="qn">' + (k + 1) + '.</span>' + esc(t) + '</div>' + scaleHtml('sus' + k, 'полностью не согласен(на)', 'полностью согласен(на)', t) + '</div>';
   }).join('');
   render(
     '<div class="eyebrow">Анкета</div><h1>Как вам было работать с платформой?</h1>' +
     '<p class="survey-intro">Оценивайте саму платформу — список шагов, переходы между ними и кнопки, — а не содержание уроков. Правильных и неправильных ответов нет.</p>' +
-    '<section class="card"><div class="section-title"><span class="no">I</span><h2>Прохождение курса</h2></div>' + main + att + '</section>' +
+    '<section class="card"><div class="section-title"><span class="no">I</span><h2>Прохождение курса</h2></div>' + main + att +
+    '<p class="muted">Отметьте, насколько вы согласны с каждым утверждением.</p>' + extra + '</section>' +
     '<section class="card"><div class="section-title"><span class="no">II</span><h2>Удобство платформы</h2></div><p class="muted">Отметьте, насколько вы согласны с каждым утверждением о платформе.</p>' + sus + '</section>' +
     '<section class="card about"><div class="section-title"><span class="no">III</span><h2>Как была устроена платформа</h2></div>' +
     '<div class="q" data-q="manip" role="radiogroup" aria-labelledby="manL"><div class="field qt" id="manL">' + esc(Q_MANIP.text) + '</div>' + radios('manip', Q_MANIP.options) + '</div>' +
+    '<div class="q" data-q="comment"><label class="field qt" for="comment">Что в устройстве платформы вам помогало или мешало? <span class="muted">(необязательно)</span></label>' +
+    '<textarea id="comment" rows="4" maxlength="1000" placeholder="Например: как открывались шаги, навигация, кнопки. Не указывайте личные данные."></textarea></div>' +
     '</section>' +
     '<section class="card about"><div class="section-title"><span class="no">IV</span><h2>О вас</h2></div>' +
     '<div class="q" data-q="age"><label class="field qt" for="age">Возраст, полных лет</label><input type="number" id="age" min="18" max="99" inputmode="numeric"></div>' +
@@ -725,6 +742,7 @@ function val(name) { var x = document.querySelector('input[name="' + name + '"]:
 function submit() {
   var missing = [];
   Q_MAIN.forEach(function (q) { if (val(q.key) === null) missing.push(q.key); });
+  Q_EXTRA.forEach(function (q) { if (val(q.key) === null) missing.push(q.key); });
   if (val('attention') === null) missing.push('attention');
   for (var k = 0; k < 10; k++) if (val('sus' + k) === null) missing.push('sus' + k);
   var manEl = document.querySelector('input[name="manip"]:checked');
@@ -753,6 +771,8 @@ function submit() {
   var rec = {
     pid: S.pid, group: S.group, age: age, experience: exp, device: dev,
     transparency: val('transparency'), control: val('control'), satisfaction: val('satisfaction'),
+    ctrl2: val('ctrl2'), ctrl3: val('ctrl3'), ctrl4: val('ctrl4'), transp2: val('transp2'), transp3: val('transp3'),
+    comment: (el('comment').value || '').trim().slice(0, 1000),
     sus: Q_SUS.map(function (_, k) { return val('sus' + k); }),
     timeMin: Math.round((S.courseEnd - S.courseStart) / 600) / 100,
     returns: S.returns, tasksCorrect: ok, order: S.order.join('-'),
