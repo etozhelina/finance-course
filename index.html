@@ -258,6 +258,7 @@
   /* ---------- Спасибо ---------- */
   .done-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ok); color: var(--ok); font-size: 22px; margin-bottom: var(--s3); }
   .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 2px 8px; border-radius: 4px; }
+  .code-big { font-size: 24px; letter-spacing: .06em; padding: 8px 14px; user-select: all; -webkit-user-select: all; display: inline-block; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -761,13 +762,16 @@ function submit() {
     viewport: window.innerWidth + 'x' + window.innerHeight, events: S.events
   };
   el('send').disabled = true; el('err').textContent = ''; el('send').textContent = 'Отправляем…';
-  server('saveResult', rec).then(function () {
-    markDone(S.pid);
+  server('saveResult', rec).then(function (res) {
+    var code = (res && res.code) || S.pid;
+    markDone(code);
     render('<div class="eyebrow">Готово</div>' +
       '<div class="done-mark" aria-hidden="true">✓</div><h1>Спасибо за участие!</h1>' +
-      '<div class="card"><p>Ваши ответы сохранены. Исследование сравнивает, как люди воспринимают разные способы организации учебного пути на платформе.</p>' +
-      '<p>Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать. Страницу можно закрыть.</p>' +
-      '<p class="muted" style="margin:0">Код участника: <span class="code">' + esc(S.pid) + '</span></p></div>');
+      '<div class="card"><p style="margin-top:0">Ваш код подтверждения:</p>' +
+      '<p><span class="code code-big" id="ccode">' + esc(code) + '</span></p>' +
+      '<p class="muted">Если вас попросили ввести код (например, в Яндекс Заданиях), скопируйте его и вставьте в поле ответа.</p></div>' +
+      '<div class="card"><p style="margin-top:0">Ваши ответы сохранены. Исследование сравнивает, как люди воспринимают разные способы организации учебного пути на платформе.</p>' +
+      '<p style="margin-bottom:0">Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать.</p></div>');
   }).catch(function () {
     el('send').disabled = false; el('send').textContent = 'Отправить ответы';
     el('err').textContent = 'Не удалось отправить. Проверьте интернет и нажмите «Отправить ответы» ещё раз — ответы на странице сохранены.';
