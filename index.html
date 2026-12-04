@@ -942,6 +942,20 @@ function surveyCircleBlock() {
     '<div class="sc-actions"><a class="btn" href="' + SC_URL + '" target="_blank" rel="noopener noreferrer">' + tr('scBtn') + '</a>' +
     '<span class="muted">' + tr('scHint') + '</span></div></section>';
 }
+/* SurveySwap (добавлено 04.12.2026): только для англоязычной версии, только после успешного сохранения. */
+var SS_CODE = 'FWRB-34SN-8TQ5';
+var SS_URL = 'https://surveyswap.io/sr/FWRB-34SN-8TQ5';
+function surveySwapBlock() {
+  if ((S.lang || LANG) !== 'en') return '';
+  return '<section class="card sc-card" aria-labelledby="ssTitle" lang="en">' +
+    '<div class="eyebrow" id="ssTitle">SurveySwap</div>' +
+    '<p>The following code gives you Karma that can be used to get free research participants at SurveySwap.io.</p>' +
+    '<p>Go to: <a href="' + SS_URL + '" target="_blank" rel="noopener noreferrer">' + SS_URL + '</a></p>' +
+    '<p>Or, alternatively, enter the code manually:</p>' +
+    '<p><span class="code code-big">' + SS_CODE + '</span></p>' +
+    '<div class="sc-actions"><a class="btn" href="' + SS_URL + '" target="_blank" rel="noopener noreferrer">Get SurveySwap Karma</a>' +
+    '<span class="muted">The link opens in a new tab.</span></div></section>';
+}
 /* Досрочное завершение (добавлено 04.12.2026): прозрачный выход вместо «просто закройте страницу». */
 var QUIT_KEY = 'traj_study_quit_v1';
 function quitRow() { return '<div class="quit-row"><button type="button" class="link-quit" id="quit">' + tr('quit') + '</button></div>'; }
@@ -1275,7 +1289,7 @@ function submit() {
       '<div class="done-mark" aria-hidden="true">✓</div><h1>' + tr('thanks') + '</h1>' +
       '<div class="card"><p style="margin-top:0">' + tr('saved') + '</p>' +
       '<p style="margin-bottom:0">' + tr('noSpoil') + '</p></div>' +
-      surveyCircleBlock());
+      surveyCircleBlock() + surveySwapBlock());
   }).catch(function () {
     el('send').disabled = false; el('send').textContent = tr('send');
     el('err').textContent = tr('sendFail');
