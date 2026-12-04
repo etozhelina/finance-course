@@ -839,7 +839,35 @@ var S = {
 };
 
 function t0() { return S.courseStart ? Date.now() - S.courseStart : 0; }
-function log(type, arg) { var e = [t0(), type]; if (arg !== undefined) e.push(arg); S.events.push(e); if (PING_TYPES[type]) ping(type, arg); }
+function log(type, arg) { var e = [t0(), type]; if (arg !== undefined) e.push(arg); S.events.push(e); if (PING_TYPES[type]) ping(type, arg); saveState(); }
+/* Продолжение после перезагрузки (добавлено 04.12.2026): если браузер выгрузил вкладку
+   (переключение в другое приложение на телефоне, случайное обновление), человек продолжает
+   с тем же номером, группой и пройденными шагами, а не начинает заново с новым номером. */
+var RESUME_KEY = 'traj_study_resume_v1';
+var RESUME_TTL = 24 * 3600 * 1000;
+function saveState() {
+  if (!S.pid) return;
+  try {
+    localStorage.setItem(RESUME_KEY, JSON.stringify({ ts: Date.now(), lang: LANG, screen: SCREEN, S: {
+      pid: S.pid, group: S.group, lang: S.lang, startedAt: S.startedAt, courseStart: S.courseStart, courseEnd: S.courseEnd,
+      done: S.done, visited: S.visited, returns: S.returns, order: S.order, taskOk: S.taskOk, events: S.events } }));
+  } catch (e) {}
+}
+function clearState() { try { localStorage.removeItem(RESUME_KEY); } catch (e) {} }
+function tryResume() {
+  var st;
+  try { st = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); } catch (e) { st = null; }
+  if (!st || !st.S || !st.S.pid || Date.now() - st.ts > RESUME_TTL) { clearState(); return false; }
+  setLang(st.lang);
+  for (var k in st.S) S[k] = st.S[k];
+  S.current = null;
+  S.events.push([t0(), 'resume', st.screen]);
+  saveState();
+  if (st.screen === 'survey' || st.screen === 'done' || S.courseEnd) screenSurvey();
+  else if (S.courseStart) screenRoute();
+  else screenIntro();
+  return true;
+}
 /* Прогресс: короткая отметка на сервер, чтобы видеть, на каком шаге уходят. Участник её не замечает. */
 var PING_TYPES = { course_start: 1, open_step: 1, finish_step: 1, course_end: 1 };
 var SCREEN = 'consent';
@@ -896,7 +924,7 @@ function surveyCircleBlock() {
     '<div class="sc-actions"><a class="btn" href="' + SC_URL + '" target="_blank" rel="noopener noreferrer">' + tr('scBtn') + '</a>' +
     '<span class="muted">' + tr('scHint') + '</span></div></section>';
 }
-function markDone(pid) { try { localStorage.setItem(STORE_KEY, pid); } catch (e) {} }
+function markDone(pid) { try { localStorage.setItem(STORE_KEY, pid); } catch (e) {} clearState(); }
 
 /* ======================= Экраны ======================= */
 var REDUCED_MOTION = (function () { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
@@ -932,7 +960,7 @@ function screenConsent() {
     if (!el('agree').checked) { el('err').textContent = tr('needAgree'); return; }
     el('go').disabled = true; el('err').textContent = '';
     server('nextParticipant', LANG).then(function (p) {
-      S.pid = p.pid; S.group = p.group; S.lang = LANG; S.startedAt = Date.now();
+      S.pid = p.pid; S.group = p.group; S.lang = LANG; S.startedAt = Date.now(); saveState();
       screenIntro();
     }).catch(function () {
       el('go').disabled = false;
@@ -1181,7 +1209,7 @@ function submit() {
 }
 
 setLang(initialLang());
-screenConsent();
+if (alreadyDone() || !tryResume()) screenConsent();
 </script>
 </body>
 </html>
