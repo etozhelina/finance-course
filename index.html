@@ -739,7 +739,7 @@ var UI = {
     hintA: 'Проходите шаги по порядку. Следующий шаг откроется после завершения текущего.',
     hintP: 'Выберите любой шаг. Порядок прохождения — на ваше усмотрение.',
     passed: 'Пройдено:', of: 'из', progress: 'Прогресс курса',
-    allDone: '<b>Все шаги пройдены.</b> Осталась короткая анкета.', toSurvey: 'Перейти к анкете',
+    allDone: '<b>Все шаги пройдены!</b> Осталась главная часть — анкета, около 5 минут. Без неё прохождение не засчитается.', toSurvey: 'Перейти к анкете',
     right: 'Верно.', notQuite: 'Не совсем.', nav: 'Навигация', stepOf: function (i, n) { return 'Шаг ' + i + ' из ' + n; },
     task: 'Задание', kindMulti: 'несколько верных вариантов', kindSingle: 'один верный вариант',
     check: 'Проверить ответ', finishStep: 'Завершить шаг', back: '← К списку шагов', already: 'Этот шаг уже пройден.',
@@ -747,6 +747,7 @@ var UI = {
     ofFive: 'из 5', disagree: 'полностью не согласен(на)', agreeA: 'полностью согласен(на)',
     surveyEyebrow: 'Анкета', surveyH: 'Как вам было работать с платформой?',
     surveyIntro: 'Оценивайте саму платформу — список шагов, переходы между ними и кнопки, — а не содержание уроков. Правильных и неправильных ответов нет.',
+    surveyLast: 'Последний и самый важный шаг, около 5 минут. Ответы сохранятся после кнопки «Отправить ответы» внизу страницы.',
     sec1: 'Прохождение курса', agreeEach: 'Отметьте, насколько вы согласны с каждым утверждением.',
     sec2: 'Удобство платформы', agreeEachP: 'Отметьте, насколько вы согласны с каждым утверждением о платформе.',
     sec3: 'Как была устроена платформа', comment: 'Что в устройстве платформы вам помогало или мешало?', optional: '(необязательно)',
@@ -795,7 +796,7 @@ var UI = {
     hintA: 'Complete the steps in order. The next step opens after you finish the current one.',
     hintP: 'Choose any step. The order is up to you.',
     passed: 'Completed:', of: 'of', progress: 'Course progress',
-    allDone: '<b>All steps completed.</b> Only a short questionnaire is left.', toSurvey: 'Go to the questionnaire',
+    allDone: '<b>All steps completed!</b> Now the most important part — the questionnaire, about 5 minutes. Your participation only counts once it is submitted.', toSurvey: 'Go to the questionnaire',
     right: 'Correct.', notQuite: 'Not quite.', nav: 'Navigation', stepOf: function (i, n) { return 'Step ' + i + ' of ' + n; },
     task: 'Task', kindMulti: 'several correct answers', kindSingle: 'one correct answer',
     check: 'Check answer', finishStep: 'Finish step', back: '← Back to steps', already: 'This step is already completed.',
@@ -803,6 +804,7 @@ var UI = {
     ofFive: 'of 5', disagree: 'strongly disagree', agreeA: 'strongly agree',
     surveyEyebrow: 'Questionnaire', surveyH: 'What was it like to use the platform?',
     surveyIntro: 'Please rate the platform itself — the list of steps, moving between them and the buttons — not the content of the lessons. There are no right or wrong answers.',
+    surveyLast: 'The last and most important step, about 5 minutes. Your answers are saved once you press “Submit answers” at the bottom of the page.',
     sec1: 'Going through the course', agreeEach: 'Indicate how much you agree with each statement.',
     sec2: 'Usability of the platform', agreeEachP: 'Indicate how much you agree with each statement about the platform.',
     sec3: 'How the platform worked', comment: 'What about the way the platform was set up helped or hindered you?', optional: '(optional)',
@@ -865,7 +867,7 @@ function saveState() {
   try {
     localStorage.setItem(RESUME_KEY, JSON.stringify({ ts: Date.now(), lang: LANG, screen: SCREEN, S: {
       pid: S.pid, group: S.group, lang: S.lang, startedAt: S.startedAt, courseStart: S.courseStart, courseEnd: S.courseEnd,
-      done: S.done, visited: S.visited, returns: S.returns, order: S.order, taskOk: S.taskOk, events: S.events } }));
+      done: S.done, visited: S.visited, returns: S.returns, order: S.order, taskOk: S.taskOk, events: S.events, draft: S.draft } }));
   } catch (e) {}
 }
 function clearState() { try { localStorage.removeItem(RESUME_KEY); } catch (e) {} }
@@ -1165,7 +1167,7 @@ function screenSurvey() {
   }).join('');
   render(
     '<div class="eyebrow">' + tr('surveyEyebrow') + '</div><h1>' + tr('surveyH') + '</h1>' +
-    '<p class="survey-intro">' + tr('surveyIntro') + '</p>' +
+    '<p class="survey-intro">' + tr('surveyIntro') + '</p>' + '<div class="note">' + tr('surveyLast') + '</div>' +
     '<section class="card"><div class="section-title"><span class="no">I</span><h2>' + tr('sec1') + '</h2></div>' + main + att +
     '<p class="muted">' + tr('agreeEach') + '</p>' + extra + '</section>' +
     '<section class="card"><div class="section-title"><span class="no">II</span><h2>' + tr('sec2') + '</h2></div><p class="muted">' + tr('agreeEachP') + '</p>' + sus + '</section>' +
@@ -1194,7 +1196,32 @@ function screenSurvey() {
     q.addEventListener('input', function () { q.classList.remove('missing'); });
   });
   el('send').onclick = submit;
+  /* Черновик анкеты (добавлено 04.12.2026): ответы сохраняются в браузере и восстанавливаются после перезагрузки;
+     при попытке уйти со страницы с начатой анкетой браузер переспрашивает. */
+  restoreDraft();
+  var form = document.getElementById('app') || document.body;
+  form.addEventListener('change', saveDraft);
+  form.addEventListener('input', saveDraft);
 }
+function collectDraft() {
+  var d = {};
+  Array.prototype.forEach.call(document.querySelectorAll('input[type=radio]:checked'), function (x) { d[x.name] = x.value; });
+  if (el('age') && el('age').value) d.age = el('age').value;
+  if (el('comment') && el('comment').value) d.comment = el('comment').value;
+  return d;
+}
+function saveDraft() { if (SCREEN !== 'survey') return; S.draft = collectDraft(); saveState(); }
+function restoreDraft() {
+  var d = S.draft || {};
+  Object.keys(d).forEach(function (k) {
+    if (k === 'age' || k === 'comment') { if (el(k)) el(k).value = d[k]; return; }
+    var x = document.querySelector('input[name="' + k + '"][value="' + String(d[k]).replace(/"/g, '') + '"]');
+    if (x) { x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); }
+  });
+}
+window.addEventListener('beforeunload', function (e) {
+  if (SCREEN === 'survey' && S.draft && Object.keys(S.draft).length) { e.preventDefault(); e.returnValue = ''; }
+});
 
 function val(name) { var x = document.querySelector('input[name="' + name + '"]:checked'); return x ? Number(x.value) : null; }
 
