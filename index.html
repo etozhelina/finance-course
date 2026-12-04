@@ -1009,7 +1009,7 @@ function screenConsent() {
       li('kWhat', tr('vWhat')) + li('kDo', tr('vDo')(esc(COURSE_TITLE))) + li('kTime', tr('vTime')) +
       li('kData', tr('vData')) + li('kRights', tr('vRights')) + li('kAsk', tr('vAsk')) +
     '</ul></div>' +
-    '<p class="sc-note">' + tr('scNote') + '</p>' +
+    '<p class="sc-note">' + tr('scNote') + (LANG === 'en' ? '<br>P.S: This survey contains Karma to get free survey responses at SurveySwap.io' : '') + '</p>' +
     '<label class="consent"><input type="checkbox" id="agree"><span>' + tr('agree') + '</span></label>' +
     '<div class="row"><button id="go">' + tr('start') + '</button></div><div class="err" id="err" role="alert"></div>'
   );
