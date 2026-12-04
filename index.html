@@ -266,6 +266,9 @@
   /* ---------- Спасибо ---------- */
   .done-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ok); color: var(--ok); font-size: 22px; margin-bottom: var(--s3); }
   .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 2px 8px; border-radius: 4px; }
+  .finish-hint { margin: var(--s3) 0 0; font-size: 15px; color: var(--ink-2); font-weight: 600; }
+  .opt.locked-opt { cursor: default; }
+  .opt.locked-opt input { cursor: default; }
   /* SurveyCircle: заметка на старте и блок с кодом в конце */
   .sc-note { font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--rule-strong); padding: var(--s2) var(--s3); margin: 0 0 var(--s5); background: var(--sheet); border-radius: 0 var(--radius) var(--radius) 0; }
   .sc-card .eyebrow { margin-bottom: var(--s2); }
@@ -758,6 +761,7 @@ var UI = {
     noSpoil: 'Пожалуйста, не рассказывайте подробности тем, кто ещё будет участвовать.',
     scNote: 'P.S. Пользователи SurveyCircle получают баллы за участие, которые можно потратить на поиск бесплатных участников для своих опросов на SurveyCircle.com. Код появится в конце, после отправки ответов.',
     scText: 'Активируйте этот код опроса на https://www.surveycircle.com и получите бесплатных участников для своего опроса через SurveyCircle. Код опроса:',
+    finishHint: 'Нажмите «Завершить шаг», чтобы шаг засчитался.',
     scBtn: 'Получить баллы SurveyCircle', scHint: 'Ссылка откроется в новой вкладке.'
   },
   en: {
@@ -807,6 +811,7 @@ var UI = {
     noSpoil: 'Please do not share details with others who may still take part.',
     scNote: 'PS: SurveyCircle users receive points for their participation, which can be used to recruit free survey participants at SurveyCircle.com',
     scText: 'Redeem the following Survey Code at https://www.surveycircle.com and get free survey participants through SurveyCircle. The Survey Code is:',
+    finishHint: 'Press “Finish step” so the step counts as completed.',
     scBtn: 'Redeem SurveyCircle points', scHint: 'The link opens in a new tab.'
   }
 };
@@ -1041,9 +1046,13 @@ function openStep(i) {
     });
     if (!(i in S.taskOk)) S.taskOk[i] = right;      // засчитывается первая попытка
     log('task_check', [i + 1, right ? 1 : 0]);
-    el('fb').innerHTML = feedbackHtml(right, tk.why);
+    el('fb').innerHTML = feedbackHtml(right, tk.why) + (done ? '' : '<p class="finish-hint">' + tr('finishHint') + '</p>');
     el('err').textContent = '';
     checked = true;
+    /* После проверки варианты фиксируются (засчитывается первая попытка). Добавлено 04.12.2026. */
+    Array.prototype.forEach.call(document.querySelectorAll('.opt input'), function (x) { x.disabled = true; });
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (o) { o.classList.add('locked-opt'); });
+    el('check').disabled = true;
   };
   el('finishStep').onclick = function () {
     if (!checked) { el('err').textContent = tr('checkFirst'); return; }
