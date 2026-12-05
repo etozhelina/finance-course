@@ -269,6 +269,8 @@
   .quit-row { margin-top: var(--s6); text-align: center; }
   button.link-quit { background: none; border: 0; color: var(--muted); text-decoration: underline; min-height: 40px; padding: 8px 12px; font-weight: 500; font-size: 15px; }
   button.link-quit:hover { background: none; color: var(--accent-ink); }
+  .read-note { font-weight: 600; margin: 0 0 var(--s4); }
+  .wait-hint { margin: var(--s2) 0 0; font-size: 15px; color: var(--ink-2); }
   .finish-hint { margin: var(--s3) 0 0; font-size: 15px; color: var(--ink-2); font-weight: 600; }
   .opt.locked-opt { cursor: default; }
   .opt.locked-opt input { cursor: default; }
@@ -766,6 +768,8 @@ var UI = {
     scNote: 'P.S. Пользователи SurveyCircle получают баллы за участие, которые можно потратить на поиск бесплатных участников для своих опросов на SurveyCircle.com. Код появится в конце, после отправки ответов.',
     scText: 'Активируйте этот код опроса на https://www.surveycircle.com и получите бесплатных участников для своего опроса через SurveyCircle. Код опроса:',
     finishHint: 'Нажмите «Завершить шаг», чтобы шаг засчитался.',
+    readNote: 'Пожалуйста, внимательно читайте каждый шаг: вопросы в конце — по содержанию курса, ответы, данные в спешке, использовать нельзя.',
+    waitHint: function (n) { return 'Не торопитесь: кнопка «Завершить шаг» станет активной через ' + n + ' с.'; },
     quit: 'Завершить участие', quitH: 'Завершить участие досрочно?',
     quitText: 'Вы можете остановиться в любой момент. Мы запишем, что вы завершили участие досрочно; анкета не откроется, ответы курса в исследование не войдут.',
     quitWhy: 'Почему решили завершить? (необязательно)',
@@ -823,6 +827,8 @@ var UI = {
     scNote: 'PS: SurveyCircle users receive points for their participation, which can be used to recruit free survey participants at SurveyCircle.com',
     scText: 'Redeem the following Survey Code at https://www.surveycircle.com and get free survey participants through SurveyCircle. The Survey Code is:',
     finishHint: 'Press “Finish step” so the step counts as completed.',
+    readNote: 'Please read each step — the questions at the end are about the content, rushed responses can\'t be used.',
+    waitHint: function (n) { return 'Take your time: the “Finish step” button becomes active in ' + n + ' s.'; },
     quit: 'End participation', quitH: 'End participation early?',
     quitText: 'You can stop at any time. We will record that you ended early; the questionnaire will not open and your course data will not be included in the study.',
     quitWhy: 'Why did you decide to stop? (optional)',
@@ -1009,6 +1015,7 @@ function screenConsent() {
       li('kWhat', tr('vWhat')) + li('kDo', tr('vDo')(esc(COURSE_TITLE))) + li('kTime', tr('vTime')) +
       li('kData', tr('vData')) + li('kRights', tr('vRights')) + li('kAsk', tr('vAsk')) +
     '</ul></div>' +
+    '<p class="read-note">' + tr('readNote') + '</p>' +
     '<p class="sc-note">' + tr('scNote') + (LANG === 'en' ? '<br>P.S: This survey contains Karma to get free survey responses at SurveySwap.io' : '') + '</p>' +
     '<label class="consent"><input type="checkbox" id="agree"><span>' + tr('agree') + '</span></label>' +
     '<div class="row"><button id="go">' + tr('start') + '</button></div><div class="err" id="err" role="alert"></div>'
@@ -1039,7 +1046,7 @@ function screenIntro() {
     '<p class="muted" style="margin:var(--s4) 0 0">' + tr('introNote') + '</p></div>' +
     '<div class="row"><button id="go">' + tr('toCourse') + '</button></div>'
   );
-  el('go').onclick = function () { S.courseStart = Date.now(); log('course_start', S.group); screenRoute(); };
+  el('go').onclick = function () { S.courseStart = Date.now(); log('course_start', S.group); log('min_read', MIN_READ_S); screenRoute(); };
 }
 
 function isOpen(i) {
@@ -1094,8 +1101,14 @@ function feedbackHtml(right, text) {
     '<div><b>' + (right ? tr('right') : tr('notQuite')) + '</b> ' + esc(text) + '</div></div>';
 }
 
+/* Минимальное время на шаге (добавлено 05.12.2026): «Завершить шаг» активна через MIN_READ_S секунд
+   после первого открытия шага. Одинаково для групп А и П; фильтр «курс не меньше 5 минут» не меняется. */
+var MIN_READ_S = (typeof window.__MINREAD === 'number') ? window.__MINREAD : 15;
+var FIRST_OPEN = {}, READ_TIMER = null;
 function openStep(i) {
   SCREEN = 'step';
+  if (READ_TIMER) { clearInterval(READ_TIMER); READ_TIMER = null; }
+  if (!(i in FIRST_OPEN)) FIRST_OPEN[i] = Date.now();
   if (S.visited.indexOf(i) !== -1) { S.returns++; log('return', i + 1); }
   else S.visited.push(i);
   S.order.push(i + 1);
@@ -1116,10 +1129,19 @@ function openStep(i) {
       '<div class="feedback" id="fb" role="status" aria-live="polite"></div>' +
       '<div class="task-actions"><div class="row"><button id="finishStep"' + (done ? ' class="hidden"' : '') + '>' + tr('finishStep') + '</button>' +
       '<button class="secondary" id="back">' + tr('back') + '</button></div>' +
+      '<p class="wait-hint hidden" id="waitHint" aria-live="polite"></p>' +
       '<div class="err" id="err" role="alert"></div></div>' +
     '</section>' + quitRow()
   );
   bindQuit();
+  function readTick() {
+    var b = el('finishStep'), h = el('waitHint');
+    if (!b || S.current !== i) { clearInterval(READ_TIMER); READ_TIMER = null; return; }
+    var left = Math.ceil((FIRST_OPEN[i] + MIN_READ_S * 1000 - Date.now()) / 1000);
+    if (left > 0) { b.disabled = true; h.textContent = tr('waitHint')(left); h.classList.remove('hidden'); }
+    else { b.disabled = false; h.classList.add('hidden'); clearInterval(READ_TIMER); READ_TIMER = null; }
+  }
+  if (!done && MIN_READ_S > 0) { readTick(); if (el('finishStep').disabled) READ_TIMER = setInterval(readTick, 500); }
   var checked = done;
   if (done) el('fb').innerHTML = '<div class="fb info">' + tr('already') + '</div>';
   el('check').onclick = function () {
