@@ -770,6 +770,7 @@ var UI = {
     finishHint: 'Нажмите «Завершить шаг», чтобы шаг засчитался.',
     readNote: 'Пожалуйста, внимательно читайте каждый шаг: вопросы в конце — по содержанию курса, ответы, данные в спешке, использовать нельзя.',
     waitHint: function (n) { return 'Не торопитесь: кнопка «Завершить шаг» станет активной через ' + n + ' с.'; },
+    sendWait: function (t) { return 'Кнопка «Отправить ответы» станет активной через ' + t + '. Пока можно спокойно заполнить анкету.'; },
     quit: 'Завершить участие', quitH: 'Завершить участие досрочно?',
     quitText: 'Вы можете остановиться в любой момент. Мы запишем, что вы завершили участие досрочно; анкета не откроется, ответы курса в исследование не войдут.',
     quitWhy: 'Почему решили завершить? (необязательно)',
@@ -829,6 +830,7 @@ var UI = {
     finishHint: 'Press “Finish step” so the step counts as completed.',
     readNote: 'Please read each step — the questions at the end are about the content, rushed responses can\'t be used.',
     waitHint: function (n) { return 'Take your time: the “Finish step” button becomes active in ' + n + ' s.'; },
+    sendWait: function (t) { return 'The “Submit answers” button becomes active in ' + t + '. Meanwhile, take your time with the questions.'; },
     quit: 'End participation', quitH: 'End participation early?',
     quitText: 'You can stop at any time. We will record that you ended early; the questionnaire will not open and your course data will not be included in the study.',
     quitWhy: 'Why did you decide to stop? (optional)',
@@ -1103,7 +1105,9 @@ function feedbackHtml(right, text) {
 
 /* Минимальное время на шаге (добавлено 05.12.2026): «Завершить шаг» активна через MIN_READ_S секунд
    после первого открытия шага. Одинаково для групп А и П; фильтр «курс не меньше 5 минут» не меняется. */
-var MIN_READ_S = (typeof window.__MINREAD === 'number') ? window.__MINREAD : 15;
+var MIN_READ_S = (typeof window.__MINREAD === 'number') ? window.__MINREAD : 30; /* 15 → 30 с: изменение от 06.12.2026 */
+/* Минимальное общее время (добавлено 06.12.2026): «Отправить ответы» активна не раньше чем через 5 минут от начала курса. */
+var MIN_TOTAL_S = (typeof window.__MINTOTAL === 'number') ? window.__MINTOTAL : 300;
 var FIRST_OPEN = {}, READ_TIMER = null;
 function openStep(i) {
   SCREEN = 'step';
@@ -1219,7 +1223,8 @@ function screenSurvey() {
     '<div class="q" data-q="dev" role="radiogroup" aria-labelledby="devL"><div class="field qt" id="devL">' + tr('dev') + '</div>' +
     radios('dev', tr('devOpts')) + '</div>' +
     '</section>' +
-    '<div class="row"><button id="send">' + tr('send') + '</button></div><div class="err" id="err" role="alert"></div>'
+    '<div class="row"><button id="send">' + tr('send') + '</button></div>' +
+    '<p class="wait-hint hidden" id="sendWait" aria-live="polite"></p><div class="err" id="err" role="alert"></div>'
   );
   Array.prototype.forEach.call(document.querySelectorAll('.scale'), function (sc) {
     sc.addEventListener('change', function () {
@@ -1232,6 +1237,20 @@ function screenSurvey() {
     q.addEventListener('input', function () { q.classList.remove('missing'); });
   });
   el('send').onclick = submit;
+  (function () {
+    var timer = null;
+    function tick() {
+      var b = el('send'), h = el('sendWait');
+      if (!b || !h || !S.courseStart) { if (timer) clearInterval(timer); return; }
+      var left = Math.ceil((S.courseStart + MIN_TOTAL_S * 1000 - Date.now()) / 1000);
+      if (left > 0) {
+        b.disabled = true;
+        h.textContent = tr('sendWait')(Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2));
+        h.classList.remove('hidden');
+      } else { b.disabled = false; h.classList.add('hidden'); if (timer) clearInterval(timer); }
+    }
+    if (MIN_TOTAL_S > 0) { tick(); if (el('send').disabled) timer = setInterval(tick, 1000); }
+  })();
   /* Черновик анкеты (добавлено 04.12.2026): ответы сохраняются в браузере и восстанавливаются после перезагрузки;
      при попытке уйти со страницы с начатой анкетой браузер переспрашивает. */
   restoreDraft();
