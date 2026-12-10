@@ -776,6 +776,8 @@ var UI = {
     quitWhy: 'Почему решили завершить? (необязательно)',
     quitReasons: [['time', 'Нет времени'], ['boring', 'Неинтересно'], ['hard', 'Сложно или непонятно'], ['ux', 'Неудобная платформа'], ['other', 'Другое']],
     quitYes: 'Да, завершить', quitNo: 'Вернуться к курсу',
+    closedH: 'Набор участников завершён', closedText: 'Спасибо всем, кто прошёл курс и ответил на вопросы! Сбор данных для исследования закончен, новые ответы больше не принимаются.',
+    demoBanner: 'Демо-режим: ответы не сохраняются.',
     quitDoneH: 'Участие завершено', quitDoneText: 'Спасибо, что попробовали! Ваш выход записан. Страницу можно закрыть.',
     scBtn: 'Получить баллы SurveyCircle', scHint: 'Ссылка откроется в новой вкладке.'
   },
@@ -836,6 +838,8 @@ var UI = {
     quitWhy: 'Why did you decide to stop? (optional)',
     quitReasons: [['time', 'No time'], ['boring', 'Not interesting'], ['hard', 'Hard or unclear'], ['ux', 'Inconvenient platform'], ['other', 'Other']],
     quitYes: 'Yes, end now', quitNo: 'Back to the course',
+    closedH: 'Recruitment has ended', closedText: 'Thank you to everyone who took the course and answered the questions! Data collection for this study is complete, and new responses are no longer accepted.',
+    demoBanner: 'Demo mode: answers are not saved.',
     quitDoneH: 'Participation ended', quitDoneText: 'Thank you for trying! Your exit has been recorded. You can close this page.',
     scBtn: 'Redeem SurveyCircle points', scHint: 'The link opens in a new tab.'
   }
@@ -915,7 +919,10 @@ function render(html) { el('app').innerHTML = html; window.scrollTo(0, 0); }
 /* Сервер: внутри Apps Script — google.script.run; на GitHub Pages — запрос к /exec; из файла — локальная проверка. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxxSKOZ0ec8mSLhghYp2rB6GFgxuKHLDaRrL70WmUhNUJLbaqDAMaAqp-PNXGFz5p2U/exec';
 var hasServer = typeof google !== 'undefined' && google.script && google.script.run;
-var useApi = !hasServer && /^https?:$/.test(location.protocol);
+/* Сбор закрыт 10.12.2026. ?demo=1 — демо-режим для скриншотов: ничего не отправляется на сервер (группа: #П или по умолчанию А). */
+var CLOSED = true;
+var DEMO = /[?&]demo=1(&|$)/.test(location.search);
+var useApi = !hasServer && /^https?:$/.test(location.protocol) && !DEMO;
 function server(fn, arg) {
   return new Promise(function (res, rej) {
     if (hasServer) {
@@ -990,6 +997,11 @@ function screenQuitDone() {
   SCREEN = 'quit';
   render('<div class="done-mark" aria-hidden="true">✓</div><h1>' + tr('quitDoneH') + '</h1>' +
     '<div class="card"><p style="margin:0">' + tr('quitDoneText') + '</p></div>');
+}
+function screenClosed() {
+  SCREEN = 'closed';
+  render('<div class="done-mark" aria-hidden="true">✓</div><h1>' + tr('closedH') + '</h1>' +
+    '<div class="card"><p style="margin:0">' + tr('closedText') + '</p></div>');
 }
 function hasQuit() { try { return localStorage.getItem(QUIT_KEY); } catch (e) { return null; } }
 function markDone(pid) { try { localStorage.setItem(STORE_KEY, pid); } catch (e) {} clearState(); }
@@ -1105,9 +1117,9 @@ function feedbackHtml(right, text) {
 
 /* Минимальное время на шаге (добавлено 05.12.2026): «Завершить шаг» активна через MIN_READ_S секунд
    после первого открытия шага. Одинаково для групп А и П; фильтр «курс не меньше 5 минут» не меняется. */
-var MIN_READ_S = (typeof window.__MINREAD === 'number') ? window.__MINREAD : 30; /* 15 → 30 с: изменение от 06.12.2026 */
+var MIN_READ_S = (typeof window.__MINREAD === 'number') ? window.__MINREAD : (DEMO ? 5 : 30); /* 15 → 30 с: изменение от 06.12.2026 */
 /* Минимальное общее время (добавлено 06.12.2026): «Отправить ответы» активна не раньше чем через 5 минут от начала курса. */
-var MIN_TOTAL_S = (typeof window.__MINTOTAL === 'number') ? window.__MINTOTAL : 300;
+var MIN_TOTAL_S = (typeof window.__MINTOTAL === 'number') ? window.__MINTOTAL : (DEMO ? 20 : 300);
 var FIRST_OPEN = {}, READ_TIMER = null;
 function openStep(i) {
   SCREEN = 'step';
@@ -1338,8 +1350,18 @@ function submit() {
 }
 
 setLang(initialLang());
-if (hasQuit() && !alreadyDone()) screenQuitDone();
-else if (alreadyDone() || !tryResume()) screenConsent();
+if (DEMO) {
+  try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(QUIT_KEY); } catch (e) {}
+  clearState();
+  var demoBar = document.createElement('div');
+  demoBar.setAttribute('role', 'note');
+  demoBar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;padding:6px 12px;background:#fff4d6;color:#5c4400;font-size:13px;text-align:center;z-index:50';
+  demoBar.textContent = tr('demoBanner');
+  document.body.appendChild(demoBar);
+  screenConsent();
+} else if (hasQuit() && !alreadyDone()) screenQuitDone();
+else if (alreadyDone()) screenConsent();
+else if (!tryResume()) { if (CLOSED) screenClosed(); else screenConsent(); }
 </script>
 </body>
 </html>
